@@ -6,7 +6,7 @@ header{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 20px;padding:max
 h1{margin:0;font-size:clamp(24px,3vw,36px);line-height:1.2}
 header p{margin:0;color:#c9c3d6}
 
-/* 5つのゲームを縦長の札として横に並べる。選んだ札が広がる */
+/* 6つのゲームを縦長の札として横に並べる。選んだ札が広がる */
 main{flex:1;display:flex;min-height:560px}
 .game{position:relative;flex:1 1 0;display:flex;align-items:flex-end;overflow:hidden;color:#fff;text-decoration:none;transition:flex-grow .35s cubic-bezier(.2,.8,.3,1)}
 .game:hover,.game:focus-visible{flex-grow:1.45}
@@ -22,7 +22,7 @@ main{flex:1;display:flex;min-height:560px}
 .row small{font-size:14px;line-height:1.35}
 .game:hover .row b,.game:focus-visible .row b{background:var(--h)}
 
-.yuru{--c:#a3260f;--h:#ffd75e;--s:clamp(24px,2.35vw,40px)}
+.yuru{--c:#a3260f;--h:#ffd75e;--s:clamp(24px,1.8vw,40px)}
 .yuru strong{font-family:"Mochiy Pop One","Hiragino Maru Gothic ProN",sans-serif}
 .yuru .row b{border-radius:99px}
 .yuru .art{bottom:176px}
@@ -53,14 +53,20 @@ main{flex:1;display:flex;min-height:560px}
 .stairs .art{bottom:176px}
 .stairs .bg{object-position:40% 40%}
 
-/* スマホ：横長の札を縦に積む */
-@media(max-width:1200px){
+.lemon{--c:#7a5200;--h:#ffd91f;--s:clamp(24px,2vw,34px)}
+.lemon strong{font-family:"Dela Gothic One","Hiragino Maru Gothic ProN",sans-serif}
+.lemon .row b{border-radius:14px}
+.lemon .art{bottom:176px}
+.lemon .bg{object-position:50% 50%}
+
+/* スマホ：横長の札を縦に積む。中くらいの画面では下のとおり3列2段 */
+@media(max-width:1559px){
   main{flex-direction:column;min-height:0}
   .game,.game:hover,.game:focus-visible{flex:1 0 auto;display:grid;align-items:stretch;grid-template-rows:minmax(170px,1fr) auto}
   .game .art{position:relative;inset:auto;bottom:auto;overflow:hidden}
   .info{padding:12px 20px 18px;gap:6px}
   .what{min-height:0}
-  .yuru{--s:30px}.blade{--s:36px}.echoes{--s:27px}.kyouya{--s:29px}.stairs{--s:30px}
+  .yuru{--s:30px}.blade{--s:36px}.echoes{--s:27px}.kyouya{--s:29px}.stairs{--s:30px}.lemon{--s:28px}
   .yuru .bg{object-position:50% 60%}
   .dragon{width:auto;height:112%;right:2%;bottom:-14%}
   .hero{width:auto;height:78%;left:5%;bottom:0}
@@ -69,5 +75,9 @@ main{flex:1;display:flex;min-height:560px}
   .echoes .bg{object-position:50% 46%}
   .kyouya .bg{object-position:50% 34%}
   .stairs .bg{object-position:50% 24%}
+}
+@media(min-width:760px) and (max-width:1559px){
+  main{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:minmax(360px,1fr)}
+  .what{min-height:3em}
 }
 @media(prefers-reduced-motion:reduce){.game{transition:none}}
