@@ -1,6 +1,6 @@
 # ゲームをえらぶ
 
-4つのブラウザゲームから選んで遊べるページです。`index.html` を開くと始まります。
+5つのブラウザゲームから選んで遊べるページです。`index.html` を開くと始まります。
 
 | ゲーム | 場所 |
 |---|---|
@@ -8,6 +8,7 @@
 | Blade & Bullet Arena | `blade-bullet/`（パソコン専用） |
 | Echoes of the Abyss | `echoes/` |
 | 狂夜の校舎（お試し版） | `kyouya/` |
+| 階段 | `stairs/`（人物は Adobe Mixamo のモデルと動きを使用） |
 
 ## ゲームを増やすには
 
