@@ -26,10 +26,6 @@ main{flex:1;display:flex;min-height:560px}
 .yuru strong{font-family:"Mochiy Pop One","Hiragino Maru Gothic ProN",sans-serif}
 .yuru .row b{border-radius:99px}
 .yuru .art{bottom:176px}
-.yuru .bg{object-position:62% 50%}
-.dragon{width:min(94%,470px);right:-4%;bottom:11%}
-.hero{width:min(47%,235px);left:3%;bottom:2%}
-.mage{width:min(34%,165px);left:46%;bottom:1%}
 
 .blade{--c:#1d242b;--h:#e2b04a;--s:clamp(30px,3vw,52px)}
 .blade strong{font-family:"Barlow Condensed","Arial Narrow",sans-serif;font-weight:700;text-transform:uppercase}
@@ -46,7 +42,6 @@ main{flex:1;display:flex;min-height:560px}
 .kyouya strong{font-family:"Shippori Mincho B1","Hiragino Mincho ProN","Yu Mincho",serif;font-weight:800}
 .kyouya em{display:inline-block;padding:3px 10px;background:#ff9aa6;color:#3a0913;font:700 14px/1.4 "Zen Kaku Gothic New","Hiragino Sans",sans-serif;vertical-align:middle}
 .kyouya .art{bottom:176px}
-.kyouya .bg{object-position:42% 40%}
 
 .stairs{--c:#26302b;--h:#cfe0c0;--s:clamp(28px,2.7vw,46px)}
 .stairs strong{font-weight:700;letter-spacing:.1em}
@@ -67,13 +62,10 @@ main{flex:1;display:flex;min-height:560px}
   .info{padding:12px 20px 18px;gap:6px}
   .what{min-height:0}
   .yuru{--s:30px}.blade{--s:36px}.echoes{--s:27px}.kyouya{--s:29px}.stairs{--s:30px}.lemon{--s:28px}
-  .yuru .bg{object-position:50% 60%}
-  .dragon{width:auto;height:112%;right:2%;bottom:-14%}
-  .hero{width:auto;height:78%;left:5%;bottom:0}
-  .mage{width:auto;height:58%;left:34%;bottom:0}
+  .yuru .bg{object-position:78% 62%}
   .blade .bg{object-position:50% 66%}
   .echoes .bg{object-position:50% 46%}
-  .kyouya .bg{object-position:50% 34%}
+  .kyouya .bg{object-position:50% 46%}
   .stairs .bg{object-position:50% 24%}
 }
 @media(min-width:760px) and (max-width:1559px){
