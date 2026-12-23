@@ -307,3 +307,6 @@ dl.stats{justify-content:center;gap:24px;flex-wrap:wrap} dl.stats dd{font-size:2
 #choose-save{overflow-y:auto;z-index:7} #choose-save>div{width:min(100%,460px);padding:20px 16px} #choose-save h2{font-size:26px} #choose-list{display:grid;gap:10px;margin:12px 0} #choose-list small{display:block}
 #home button:disabled{opacity:.5;cursor:default}
 #cloud #cloud-main{margin-bottom:14px} #choose-list .choice{padding:10px 14px;line-height:1.5;background:#2b2650;border:2px solid var(--gold)} #choose-list small{color:var(--dim);font-size:14px}
+
+#to-games{display:flex;align-items:center;justify-content:center;min-height:44px;margin-top:8px;color:inherit}
+#to-games:focus-visible{outline:3px solid #fff;outline-offset:2px}

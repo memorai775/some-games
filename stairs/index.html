@@ -40,6 +40,7 @@ button:focus-visible{outline:2px solid #fff;outline-offset:3px}
 .pk{min-height:52px;min-width:76px;padding:0 18px;background:rgba(18,20,18,.55);color:#e6ecdf;border:1px solid rgba(230,236,223,.35);border-radius:26px;font-size:16px;-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
 .pk.on{background:#cfe0c0;color:#111;border-color:#cfe0c0}
 #peekBtn{display:none}#peekCtl{display:none;flex-direction:column;align-items:flex-end;gap:8px}
+a.hm{display:flex;align-items:center;justify-content:center;min-height:48px;padding:0 12px;border:1px solid rgba(230,236,223,.35);border-radius:4px;color:#e6ecdf;font-weight:700;text-decoration:none}a.hm:focus-visible{outline:2px solid #fff;outline-offset:3px}
 </style></head><body>
 <div id="ov">
 <section id="pMain" class="panel">
@@ -51,6 +52,7 @@ button:focus-visible{outline:2px solid #fff;outline-offset:3px}
 <button class="ghost" data-go="pHow" data-t="how"></button>
 <button class="ghost" data-go="pSet" data-t="settings"></button>
 <div class="lang"><button class="lg" data-lang="ja">日本語</button><button class="lg" data-lang="en">English</button></div>
+<a class="hm" href="../index.html" data-t="toHome"></a>
 </div>
 <p class="note" data-t="ear"></p>
 </section>
@@ -76,13 +78,14 @@ button:focus-visible{outline:2px solid #fff;outline-offset:3px}
 <button id="resumeBtn" data-t="resume"></button>
 <button class="ghost" data-go="pSet" data-t="settings"></button>
 <button class="ghost" id="titleBtn" data-t="toTitle"></button>
+<a class="hm" href="../index.html" data-t="toHome"></a>
 </div>
 </section>
 <section id="pEnd" class="panel hide">
 <h1 id="endTitle"></h1>
 <p class="big"><span id="end1"></span><br><span id="end2"></span></p>
 <p class="sub" id="endStats"></p>
-<div class="menu"><button id="again" data-t="again"></button><button class="ghost" id="titleBtn2" data-t="toTitle"></button></div>
+<div class="menu"><button id="again" data-t="again"></button><button class="ghost" id="titleBtn2" data-t="toTitle"></button><a class="hm" href="../index.html" data-t="toHome"></a></div>
 </section>
 </div>
 <button id="pauseBtn" aria-label="pause">II</button>
@@ -716,13 +719,13 @@ function saveSet(){try{localStorage.setItem('stairs.settings',JSON.stringify(SET
 const TX={ja:{title:'階段',kicker:'ループ型ホラー',tag:'10階の、自分の部屋に帰る。',start:'はじめる',loading:'人物を読み込み中…',how:'遊び方',settings:'設定',ear:'急に大きな音と怖い顔が出ます。苦手な人は「設定」で切れます。イヤホン推奨。',
   rules:['異変がなければ、上へ。','異変を見つけたら、引き返して下へ。','階と階のあいだには、踊り場しかない階がある。次の階に着いたら判定。','正しければ階数がひとつ増える。下りたとしても。','間違えると1階からやり直し。','吹き抜けの手すりに寄ると「覗く」が出て、上や下を見られる。'],
   ctl:['スマホ：画面の左半分をなぞって移動、右半分をなぞって見回す','PC：クリックでマウス視点、WASDで移動、Eで覗く（覗き中はW/Sで上下）、Escで一時停止'],
-  back:'戻る',vol:'音量',sens:'視点の感度',inv:'上下を反転',scare:'驚かせる演出',bright:'明るさ',quality:'画質',qauto:'自動',qlow:'低',qmid:'中',qhigh:'高',paused:'一時停止',resume:'再開',toTitle:'タイトルに戻る',
+  back:'戻る',vol:'音量',sens:'視点の感度',inv:'上下を反転',scare:'驚かせる演出',bright:'明るさ',quality:'画質',qauto:'自動',qlow:'低',qmid:'中',qhigh:'高',paused:'一時停止',resume:'再開',toTitle:'タイトルに戻る',toHome:'ゲームをえらぶに戻る',
   peek:'覗く',up:'上',down:'下',peekBack:'戻る',end1:r=>r+'号室のドアを開けた。',end2:'部屋の中は、階段だった。',stats:(m,s_,mi)=>`時間 ${m}分${s_}秒 ／ 間違えた回数 ${mi}回`,again:'もう一度のぼる',
   hint:'クリックで視点操作 ・ WASDで移動 ・ Eで覗く ・ Escで一時停止'},
  en:{title:'The Stairwell',kicker:'A looping horror game',tag:'Get home to your room on the 10th floor.',start:'Start',loading:'Loading people…',how:'How to play',settings:'Settings',ear:'Contains sudden loud sounds and scary faces. You can turn them off in Settings. Headphones recommended.',
   rules:['If nothing is wrong, go up.','If you spot an anomaly, turn back and go down.','Between floors there is a level with nothing but landings. You are judged when you reach the next floor.','Each correct choice adds one floor, even if you went down.','A wrong choice sends you back to the 1st floor.','Walk up to the stairwell railing and a Peek button appears, so you can look up or down.'],
   ctl:['Phone: drag the left half to move, the right half to look around','PC: click to look with the mouse, WASD to move, E to peek (W/S to look up or down), Esc to pause'],
-  back:'Back',vol:'Volume',sens:'Look sensitivity',inv:'Invert vertical',scare:'Jump scares',bright:'Brightness',quality:'Graphics',qauto:'Auto',qlow:'Low',qmid:'Medium',qhigh:'High',paused:'Paused',resume:'Resume',toTitle:'Back to title',
+  back:'Back',vol:'Volume',sens:'Look sensitivity',inv:'Invert vertical',scare:'Jump scares',bright:'Brightness',quality:'Graphics',qauto:'Auto',qlow:'Low',qmid:'Medium',qhigh:'High',paused:'Paused',resume:'Resume',toTitle:'Back to title',toHome:'Choose another game',
   peek:'Peek',up:'Up',down:'Down',peekBack:'Back',end1:r=>'You opened the door to room '+r+'.',end2:'Inside the room, there were stairs.',stats:(m,s_,mi)=>`Time ${m}m ${s_}s / Mistakes ${mi}`,again:'Climb again',
   hint:'Click to look · WASD to move · E to peek · Esc to pause'}};
 const tr=k=>TX[SET.lang][k];

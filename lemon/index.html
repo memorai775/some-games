@@ -29,7 +29,7 @@ button.go{background:var(--red);color:#fff;font:400 21px/1.3 "Dela Gothic One",s
 #mv button{padding:5px 3px 6px;line-height:1.25;border-color:var(--w);background:var(--c);min-height:64px;position:relative}
 #mv button b{display:block;font:400 19px/1.3 "Dela Gothic One",sans-serif}#mv small{font-size:13px;font-weight:700}
 #mv button.sel{outline:5px solid #fff;outline-offset:1px;transform:translateY(-3px)}
-#opt{display:flex;gap:8px;margin-top:8px;align-items:center;font-size:13px}#opt button{background:transparent;color:var(--w);border:2px solid #8d8260;font-size:13px;min-height:44px;padding:4px 12px}#opt span{margin-inline-start:auto;text-align:end;font-weight:500}
+#opt{display:flex;gap:8px;margin-top:8px;align-items:center;font-size:13px}#opt button{background:transparent;color:var(--w);border:2px solid #8d8260;font-size:13px;min-height:44px;padding:4px 9px}#opt span{margin-inline-start:auto;text-align:end;font-weight:500}
 #pan{position:fixed;inset:0;overflow-y:auto;display:flex;padding:max(18px,env(safe-area-inset-top)) max(16px,4vw) max(18px,env(safe-area-inset-bottom))}
 #pan>div{margin:auto;width:100%;max-width:800px;background:var(--w);border:4px solid var(--ink);border-radius:22px;padding:clamp(16px,3.5vw,30px)}
 #pan.ttl>div{background:none;border:0;margin:auto auto 0;max-width:900px;padding:0}
@@ -44,12 +44,13 @@ p{margin:0 0 12px}.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
 table{border-collapse:collapse;width:100%;font-size:14px}td,th{border:2px solid var(--ink);padding:4px 6px;text-align:center}th{background:var(--y)}
 @media(max-width:560px){.pick{grid-template-columns:1fr;gap:9px}.who{width:48%;padding:4px 8px 7px}#opt span{display:none}#mv button b{font-size:15px;line-height:1.5}}
 @media(max-height:560px){#mv button{min-height:50px}#stage{min-height:150px}}
+a.hm{display:inline-flex;align-items:center;min-height:46px;padding:6px 16px;border:3px solid var(--ink);border-radius:14px;background:var(--w);color:var(--ink);text-decoration:none}a.hm:focus-visible{outline:4px solid #1d6fd1;outline-offset:2px}
 </style></head><body>
 <div id="app"><div id="stage"><canvas id="c"></canvas>
   <div id="top" hidden><div class="who" id="wp"></div><div class="who" id="we"></div></div>
   <div id="say" role="status"></div></div>
   <div id="pad" hidden><div><div id="hint"></div><div id="mv"></div>
-  <div id="opt"><button id="spd"></button><button id="mut"></button><button id="rul">技の強弱</button><span id="kc">数字キーでも選べる</span></div></div></div></div>
+  <div id="opt"><button id="spd"></button><button id="mut"></button><button id="rul">技の強弱</button><button id="quit">やめる</button><span id="kc">数字キーでも選べる</span></div></div></div></div>
 <div id="pan"></div>
 <script>
 'use strict';
@@ -160,7 +161,7 @@ function road(){
   const z=EN.find(e=>e.a===N.act&&e.z);
   pan(`<h2>${N.act+1}つ目の場所　${ST[N.act]}</h2><div class="path" aria-label="${LEN}か所中${N.step+1}か所目">${Array.from({length:LEN},(_,i)=>`<i class="${i<N.step?'d':i===N.step?'n':''}"></i>`).join('')}</div>
   <p>${N.opt[0]==='z'?`この先に「${z.n}」がいる。`:'どこへ進む？'}</p>
-  <div class="pick">${N.opt.map((k,i)=>k==='z'?`<button data-i="${i}" style="--k:#ffb9a6"><b>${z.n}に挑む</b><span>${z.q}</span></button>`:`<button data-i="${i}"><b>${kinds[k][0]}</b><span>${kinds[k][1]}</span></button>`).join('')}</div>${stat()}`,i=>enter(N.opt[i]))}
+  <div class="pick">${N.opt.map((k,i)=>k==='z'?`<button data-i="${i}" style="--k:#ffb9a6"><b>${z.n}に挑む</b><span>${z.q}</span></button>`:`<button data-i="${i}"><b>${kinds[k][0]}</b><span>${kinds[k][1]}</span></button>`).join('')}</div>${stat()}<div class="row" style="margin-top:12px"><button data-i="98">タイトルへ</button></div>`,i=>i===98?title():enter(N.opt[i]))}
 const stat=()=>`<div class="st"><span>体力 ${N.hp}/${N.max}</span><span>コイン ${N.coin}</span><span>技：${N.sk.map(k=>MV[k].n).join('、')||'まだない'}</span><span>お守り：${N.rl.map(k=>RL[k][0]).join('、')||'まだない'}</span></div>`;
 function enter(k){
   if('fxz'.includes(k)){let l=EN.filter(e=>e.a===N.act&&(k==='x'?e.x:k==='z'?e.z:!e.x&&!e.z));const u=l.filter(e=>!N.seen.includes(e.n));if(u.length)l=u;const d=pick(l);N.seen.push(d.n);N.kind=k;fight(d)}
@@ -191,7 +192,7 @@ function over(){SV.run=null;const s=`${ST[N.act]}の${N.step+1}か所目`;const 
 function clear(){SV.run=null;SV.clears++;SV.bv=99;SV.best='全部突破';if(N.lv===SV.lv&&SV.lv<5)SV.lv++;SV.lvMax=Math.max(SV.lvMax||0,SV.lv);save();scene('title');
   pan(`<h2>工場を止めた！</h2><p>ミキサー大王を倒し、果物たちは自由になった。勝った数は${N.win}回。${N.lv<5?`「すっぱさ${SV.lv}」に挑めるようになった。敵の体力が増える。`:'最高のすっぱさを制した！'}</p>${stat()}<div class="row" style="margin-top:14px"><button class="go" data-i="0">次の冒険へ</button><button data-i="1">タイトルへ</button></div>`,i=>i?title():newRun())}
 function title(){N=null;B=null;scene('title');$('pan').className='ttl';
-  pan(`<h1>ためて！<br>レモン</h1><p style="max-width:30em">手をたたいて、ポーズで勝負。相手の手を読んで、八百屋・冷蔵庫・ジュース工場を突破しよう。</p><div class="row">${SV.run?'<button class="go" data-i="1">続きから</button><button data-i="0">最初から</button>':'<button class="go" data-i="0">はじめる</button>'}<button data-i="2">遊び方</button>${SV.lvMax?`<button data-i="3">すっぱさ ${SV.lv}</button>`:''}</div>${SV.best?`<p style="margin:12px 0 0">最高記録：${SV.best}${SV.clears?`（突破${SV.clears}回）`:''}</p>`:''}`,
+  pan(`<h1>ためて！<br>レモン</h1><p style="max-width:30em">手をたたいて、ポーズで勝負。相手の手を読んで、八百屋・冷蔵庫・ジュース工場を突破しよう。</p><div class="row">${SV.run?'<button class="go" data-i="1">続きから</button><button data-i="0">最初から</button>':'<button class="go" data-i="0">はじめる</button>'}<button data-i="2">遊び方</button><a class="hm" href="../index.html">ゲームをえらぶに戻る</a>${SV.lvMax?`<button data-i="3">すっぱさ ${SV.lv}</button>`:''}</div>${SV.best?`<p style="margin:12px 0 0">最高記録：${SV.best}${SV.clears?`（突破${SV.clears}回）`:''}</p>`:''}`,
   i=>{audio();if(i===1){N=SV.run;road()}else if(i===2)rules(title);else if(i===3){SV.lv=(SV.lv+SV.lvMax)%(SV.lvMax+1);save();title()}else newRun()},1)}
 function rules(back){pan(`<h2>遊び方</h2><p>「シー、シー、レ、モン！」の「モン！」で、お互いの手が同時に出る。それまでに技を選ぼう。選ばないと「ため」になる。</p>
  <table><tr><th>自分＼相手</th><th>ため</th><th>防御</th><th>攻撃</th><th>大技</th></tr><tr><th>ため</th><td>－</td><td>－</td><td>痛い</td><td>大けが</td></tr><tr><th>防御</th><td>－</td><td>－</td><td>防ぐ</td><td>少し痛い</td></tr><tr><th>攻撃</th><td>当たり</td><td>防がれる</td><td>相打ち</td><td>大けが</td></tr><tr><th>大技</th><td>大当たり</td><td>少し当たり</td><td>大当たり</td><td>相打ち</td></tr></table>
@@ -200,7 +201,7 @@ let pcb=null;function pan(h,cb,t){const p=$('pan');if(!t)p.className='';p.hidden
 $('pan').onclick=e=>{const b=e.target.closest('[data-i]');if(b&&!b.disabled){audio();snd.tap();const f=pcb;f(+b.dataset.i)}};
 
 /* ===== 戦いの進行 ===== */
-const SPD=[['じっくり（待つ）',0],['ふつう',.56],['はやい',.42]];
+const SPD=[['じっくり',0],['ふつう',.56],['はやい',.42]];
 let mode='title',ph='',bt=0,cnt=0,sel=null,res=null,fxs=[],shake=0,busy=0,keep=false;
 function scene(m){mode=m;$('top').hidden=$('pad').hidden=true;$('say').innerHTML='';pose.p='idle';pose.e='idle'}
 function fight(d){newBattle(d);mode='fight';$('pan').hidden=true;$('top').hidden=$('pad').hidden=false;fxs=[];pop.e=0;moves();round(.9);talk(`${d.n}が現れた！`);size()}
@@ -230,7 +231,8 @@ function show(r){
   if(r.de){fxs.push({k:'num',w:'e',v:r.de,t:-.16,d:.9});pop.e=1;shake=r.de>2?1:.45}if(r.dp){fxs.push({k:'num',w:'p',v:r.dp,t:-.16,d:.9});pop.p=1;shake=r.dp>2?1:.6}
   if(r.de||r.dp)setTimeout(()=>snd.hurt(Math.max(r.de,r.dp)),130);if(r.hl)fxs.push({k:'num',w:'p',v:-r.hl,t:0,d:.9});if(r.he)fxs.push({k:'num',w:'e',v:-r.he,t:0,d:.9});
   if(r.end)setTimeout(()=>r.end>0?snd.win():snd.lose(),350);info();document.querySelectorAll('#mv button').forEach(b=>b.disabled=true)}
-$('spd').onclick=()=>{SV.spd=(SV.spd+1)%3;save();opts()};$('mut').onclick=()=>{SV.mute=!SV.mute;if(ms)ms.gain.value=SV.mute?0:.5;save();opts()};$('rul').onclick=()=>rules(()=>{$('pan').hidden=true});
+$('spd').onclick=()=>{SV.spd=(SV.spd+1)%3;save();opts()};$('mut').onclick=()=>{SV.mute=!SV.mute;if(ms)ms.gain.value=SV.mute?0:.5;save();opts()};$('quit').onclick=()=>pan(`<h2>ひと休み</h2><p>やめても、この戦いに入る前の道から続けられる。</p><div class="row"><button class="go" data-i="0">続ける</button><button data-i="1">タイトルへ</button></div>`,i=>{if(i)title();else $('pan').hidden=true});
+$('rul').onclick=()=>rules(()=>{$('pan').hidden=true});
 function opts(){$('spd').textContent='速さ：'+SPD[SV.spd][0];$('mut').textContent=SV.mute?'音：なし':'音：あり'}opts();
 
 /* ===== 音 ===== */

@@ -200,6 +200,8 @@
     #lwrap { grid-template-columns:1fr; }
     #settings { grid-template-columns:1fr 1fr; }
   }
+  a.hm { display:inline-block; text-decoration:none; color:inherit; }
+  #ltitle a.hm { margin:0 0 0 auto; }
 </style>
 </head>
 <body>
@@ -237,6 +239,7 @@
     <div id="pauseSens"></div>
     <button class="btn primary" id="resume">再開</button>
     <button class="btn" id="toLoadout">試合をやめて武器を変える</button>
+    <a class="btn hm" href="../index.html">ゲームをえらぶに戻る</a>
   </div>
 </div>
 
@@ -252,12 +255,13 @@
     <div class="inner"></div>
     <button class="btn primary" id="again">同じ武器でもう一戦</button>
     <button class="btn" id="toLoadout2">武器を変える</button>
+    <a class="btn hm" href="../index.html">ゲームをえらぶに戻る</a>
   </div>
 </div>
 
 <div id="loadout">
   <div id="lwrap">
-    <div id="ltitle"><h1>BLADE <em>&amp;</em> BULLET</h1><span>装備を2つ選び、調整して出撃せよ</span></div>
+    <div id="ltitle"><h1>BLADE <em>&amp;</em> BULLET</h1><span>装備を2つ選び、調整して出撃せよ</span><a class="btn hm" href="../index.html">ゲームをえらぶに戻る</a></div>
     <div class="card">
       <div id="slotTabs"></div>
       <div id="types"></div>
