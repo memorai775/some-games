@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>ゲームをえらぶ</title>
+<meta name="description" content="3つのブラウザゲーム（ゆーるぴーじー、Blade &amp; Bullet Arena、Echoes of the Abyss）から選んで遊ぶ入口のページ。ゲームの絵が並ぶキャラ選択画面のような見た目。ゲームポータル、ゲーム一覧。">
+<meta name="description" content="ゆーるぴーじー、Blade &amp; Bullet Arena、Echoes of the Abyss。ブラウザで無料で遊べる3つのゲームから選んで遊べます。">
+<meta property="og:title" content="ゲームをえらぶ">
+<meta property="og:description" content="ブラウザで無料で遊べる3つのゲーム。">
+<meta name="theme-color" content="#17131f">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23d9431e' d='M0 0h8v24H0z'/%3E%3Cpath fill='%239db4c4' d='M8 0h8v24H8z'/%3E%3Cpath fill='%23237070' d='M16 0h8v24h-8z'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700&family=DotGothic16&family=Mochiy+Pop+One&family=Zen+Kaku+Gothic+New:wght@500;700&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <h1>ゲームをえらぶ</h1>
+  <p>ぜんぶ無料。押すとすぐ始まります。</p>
+</header>
+
+<!-- ゲームを増やすときは、下の <a class="game">〜</a> をまるごと1つ足す -->
+<main>
+  <a class="game yuru" href="https://memorai775.github.io/-game/">
+    <span class="art" aria-hidden="true">
+      <img class="bg" src="img/yuru-bg.webp" alt="">
+      <img class="dragon" src="img/yuru-dragon.webp" alt="">
+      <img class="mage" src="img/yuru-mage.webp" alt="">
+      <img class="hero" src="img/yuru-hero.webp" alt="">
+    </span>
+    <span class="info">
+      <strong>ゆーるぴーじー</strong>
+      <span class="what">仲間と100階のダンジョンをめざす、放置できるターン制RPG</span>
+      <span class="row"><b>遊ぶ</b><small>スマホ・パソコン</small></span>
+    </span>
+  </a>
+
+  <a class="game blade" href="blade-bullet/index.html">
+    <span class="art" aria-hidden="true"><img class="bg" src="img/blade.webp" alt=""></span>
+    <span class="info">
+      <strong lang="en">Blade &amp; Bullet Arena</strong>
+      <span class="what">銃と剣を組み合わせて戦う、一人称の3Dアクション</span>
+      <span class="row"><b>遊ぶ</b><small>パソコン専用<br>（キーボードとマウス）</small></span>
+    </span>
+  </a>
+
+  <a class="game echoes" href="echoes/index.html">
+    <span class="art" aria-hidden="true"><img class="bg" src="img/echoes.png" alt=""></span>
+    <span class="info">
+      <strong lang="en">Echoes of the Abyss</strong>
+      <span class="what">カードを集めて10階層の深淵に挑む、ドット絵のローグライク</span>
+      <span class="row"><b>遊ぶ</b><small>スマホ・パソコン</small></span>
+    </span>
+  </a>
+</main>
+</body>
+</html>

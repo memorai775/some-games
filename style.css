@@ -1,0 +1,60 @@
+:root{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;display:flex;flex-direction:column;background:#17131f;color:#fff;font:500 16px/1.5 "Zen Kaku Gothic New","Hiragino Sans","Yu Gothic UI",sans-serif}
+header{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 20px;padding:max(14px,env(safe-area-inset-top)) max(20px,env(safe-area-inset-right)) 12px max(20px,env(safe-area-inset-left))}
+h1{margin:0;font-size:clamp(24px,3vw,36px);line-height:1.2}
+header p{margin:0;color:#c9c3d6}
+
+/* 3つのゲームを縦長の札として横に並べる。選んだ札が広がる */
+main{flex:1;display:flex;min-height:560px}
+.game{position:relative;flex:1 1 0;display:flex;align-items:flex-end;overflow:hidden;color:#fff;text-decoration:none;transition:flex-grow .35s cubic-bezier(.2,.8,.3,1)}
+.game:hover,.game:focus-visible{flex-grow:1.45}
+.game:focus-visible{outline:5px solid #fff;outline-offset:-5px}
+.art,.art img{position:absolute}
+.art{inset:0}
+.art .bg{inset:0;width:100%;height:100%;object-fit:cover}
+.info{position:relative;width:100%;padding:22px 26px max(26px,env(safe-area-inset-bottom));display:grid;gap:8px;background:var(--c)}
+.info strong{font-size:var(--s);line-height:1.08;font-weight:400}
+.what{max-width:26em;min-height:3em;word-break:auto-phrase}
+.row{display:flex;align-items:center;gap:14px}
+.row b{flex:none;padding:10px 30px;background:#fff;color:#17131f;font-size:18px;font-weight:700}
+.row small{font-size:14px;line-height:1.35}
+.game:hover .row b,.game:focus-visible .row b{background:var(--h)}
+
+.yuru{--c:#a3260f;--h:#ffd75e;--s:clamp(28px,2.9vw,44px)}
+.yuru strong{font-family:"Mochiy Pop One","Hiragino Maru Gothic ProN",sans-serif}
+.yuru .row b{border-radius:99px}
+.yuru .art{bottom:176px}
+.yuru .bg{object-position:62% 50%}
+.dragon{width:min(94%,470px);right:-4%;bottom:11%}
+.hero{width:min(47%,235px);left:3%;bottom:2%}
+.mage{width:min(34%,165px);left:46%;bottom:1%}
+
+.blade{--c:#1d242b;--h:#e2b04a;--s:clamp(34px,3.7vw,58px)}
+.blade strong{font-family:"Barlow Condensed","Arial Narrow",sans-serif;font-weight:700;text-transform:uppercase}
+.blade .art{bottom:176px}
+.blade .bg{object-position:84% 50%}
+
+.echoes{--c:#12383d;--h:#8fe3ff;--s:clamp(24px,2.5vw,38px)}
+.echoes strong,.echoes .what,.echoes .row{font-family:"DotGothic16","Zen Kaku Gothic New",monospace}
+.echoes .row b{font-weight:400}
+.echoes .art{bottom:176px}
+.echoes .bg{object-position:79% 50%;image-rendering:pixelated}
+
+/* スマホ：横長の札を縦に積む */
+@media(max-width:820px){
+  main{flex-direction:column;min-height:0}
+  .game,.game:hover,.game:focus-visible{flex:1 0 auto;display:grid;align-items:stretch;grid-template-rows:minmax(170px,1fr) auto}
+  .game .art{position:relative;inset:auto;bottom:auto;overflow:hidden}
+  .info{padding:12px 20px 18px;gap:6px}
+  .what{min-height:0}
+  .yuru{--s:30px}.blade{--s:36px}.echoes{--s:27px}
+  .yuru .bg{object-position:50% 60%}
+  .dragon{width:auto;height:112%;right:2%;bottom:-14%}
+  .hero{width:auto;height:78%;left:5%;bottom:0}
+  .mage{width:auto;height:58%;left:34%;bottom:0}
+  .blade .bg{object-position:50% 66%}
+  .echoes .bg{object-position:50% 46%}
+}
+@media(prefers-reduced-motion:reduce){.game{transition:none}}

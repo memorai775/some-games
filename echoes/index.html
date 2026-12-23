@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>Echoes of the Abyss</title>
+<meta name="description" content="ドット絵のデッキ構築型ローグライクRPG。10の階層に分かれたダンジョンで、分岐するダンジョンの地図から進む場所を選び、カードで戦い、報酬・宝箱・商人・休憩所・イベントでデッキを育て、レリックを集めてボスに挑む。力尽きても深淵の欠片で祭壇の恒久強化ができる。炎・氷・雷の残響を3つためると追加効果が発動し、2属性の同時発動で共鳴が起きる。商人やイベントのガチャ、BGM、はじめての人向けの案内つき。暗い石造りに青と紫の魔法光、金の装飾。A pixel-art roguelike deckbuilder in the genre of Slay the Spire.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="ドット絵のデッキ構築ローグライクRPG。炎・氷・雷の残響をためて、10階層の深淵に挑もう。ブラウザで無料で遊べます。">
+<meta property="og:title" content="Echoes of the Abyss">
+<meta property="og:description" content="ドット絵のデッキ構築ローグライクRPG。炎・氷・雷の残響をためて、10階層の深淵に挑もう。ブラウザで無料で遊べます。">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Cpath fill='%23151126' d='M0 0h16v16H0z'/%3E%3Cpath fill='%238a4dff' d='M7 2h2v2h2v3h2v2h-2v3H9v2H7v-2H5V9H3V7h2V4h2z'/%3E%3Cpath fill='%23e2ccff' d='M7 6h2v4H7z'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DotGothic16&display=swap">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<main id="game" data-screen="home">
+  <header>
+    <h1>ECHOES OF THE ABYSS</h1>
+    <div id="echoes" class="s-battle" aria-label="残響"></div>
+    <div id="run-relics" class="s-run"></div>
+    <div id="info">
+      <span class="s-battle">ターン <b id="turn">1</b></span>
+      <span class="s-run">HP <b id="run-hp"></b></span>
+      <span class="s-run">金 <b id="run-gold"></b></span>
+      <button id="open-deck" class="s-run" type="button">デッキ <b id="run-deck"></b></button>
+      <button id="menu" type="button">拠点へ</button>
+    </div>
+  </header>
+
+  <section id="home" class="s-home">
+    <div id="home-stage"><canvas id="home-scene" aria-hidden="true"></canvas></div>
+    <div id="home-menu">
+      <h2>ECHOES OF <br>THE ABYSS</h2>
+      <p>深淵に響く残響</p>
+      <p id="home-shards"></p>
+      <p id="notice" role="status" hidden></p>
+      <button id="continue" class="main" type="button">続きから</button>
+      <button id="new-run" class="main" type="button">冒険に出る</button>
+      <div class="row">
+        <button id="open-altar" class="sub" type="button">祭壇</button>
+        <button id="open-record" class="sub" type="button">記録<b id="record-ready" hidden></b></button>
+        <button id="open-setup" class="sub" type="button">お試し</button>
+        <button id="open-settings" class="sub" type="button">設定</button>
+      </div>
+    </div>
+  </section>
+
+  <section id="map" class="s-map" aria-label="ダンジョンマップ"><p id="map-title"></p><div id="quest-bar" hidden></div><div id="map-scroll"><div id="map-body"></div></div></section>
+  <section id="room" class="s-room" aria-live="polite"></section>
+
+  <section id="stage" class="s-battle" aria-label="戦場">
+    <canvas id="scene" aria-hidden="true"></canvas>
+    <div id="battle-side"><div id="battle-relics"></div><div id="auras"></div></div>
+    <div id="intent"><small>次の行動</small><span id="intent-attack">攻撃 <b id="intent-value">0</b><em id="intent-down" hidden></em></span><span id="intent-other" hidden></span><span id="intent-later" hidden></span></div>
+    <div id="floats" aria-hidden="true"></div>
+    <button id="trait-info" type="button" hidden></button>
+    <div class="unit" id="unit-player">
+      <p><span>探索者</span><span class="block" id="player-block" hidden>ブロック <b>0</b></span></p>
+      <div class="hp"><i id="player-bar"></i><span id="player-hp"></span></div>
+      <div class="chips" id="player-states"></div>
+    </div>
+    <div class="unit" id="unit-enemy">
+      <p><span id="enemy-name"></span><span class="block" id="enemy-block" hidden>防御 <b>0</b></span></p>
+      <div class="hp"><i id="enemy-bar"></i><span id="enemy-hp"></span></div>
+      <button class="chips" id="traits" type="button"></button>
+    </div>
+  </section>
+
+  <section id="panel" class="s-battle" aria-label="手札と操作">
+    <p id="message" role="status"></p>
+    <div id="hand"></div>
+    <div id="controls">
+      <div id="energy" aria-label="エネルギー"><small>エネルギー</small><b id="energy-value"></b></div>
+      <dl>
+        <div><dt>山札</dt><dd id="count-draw"></dd></div>
+        <div><dt>手札</dt><dd id="count-hand"></dd></div>
+        <div><dt>捨て札</dt><dd id="count-discard"></dd></div>
+      </dl>
+      <button id="end-turn" type="button">ターン終了</button>
+    </div>
+  </section>
+
+  <div id="result" role="dialog" aria-modal="true" aria-labelledby="result-title" hidden>
+    <div>
+      <h2 id="result-title"></h2>
+      <p id="result-text"></p>
+      <button id="again" class="main" type="button">もう一度戦う</button>
+      <button id="change" class="sub" type="button">デッキと敵を変える</button>
+    </div>
+  </div>
+
+  <form id="setup" role="dialog" aria-modal="true" aria-labelledby="setup-title" hidden>
+    <div>
+      <h2 id="setup-title">お試しバトル</h2>
+      <fieldset><legend>デッキ</legend><div id="decks"></div></fieldset>
+      <fieldset><legend>敵</legend><div id="enemies"></div></fieldset>
+      <button class="main" type="submit">この組み合わせで戦う</button>
+      <button id="close-setup" class="sub" type="button">戻る</button>
+    </div>
+  </form>
+
+  <div id="altar" role="dialog" aria-modal="true" aria-labelledby="altar-title" hidden>
+    <div>
+      <h2 id="altar-title">深淵の祭壇</h2>
+      <p id="altar-shards"></p>
+      <div id="altar-list"></div>
+      <p class="note">強化は次の冒険から効き、力尽きても残る</p>
+      <button id="altar-close" class="sub" type="button">拠点へ戻る</button>
+    </div>
+  </div>
+
+  <div id="record" role="dialog" aria-modal="true" aria-labelledby="record-title" hidden>
+    <div>
+      <h2 id="record-title">深淵の記録</h2>
+      <p id="record-count"></p>
+      <div id="record-list"></div>
+      <p class="note">冒険をまたいで進み、消えない。解放したものは次の冒険から出る</p>
+      <button id="record-close" class="sub" type="button">拠点へ戻る</button>
+    </div>
+  </div>
+
+  <div id="settings" role="dialog" aria-modal="true" aria-labelledby="settings-title" hidden>
+    <div>
+      <h2 id="settings-title">設定とセーブ</h2>
+      <label class="slider" for="music">音楽 <input id="music" type="range" min="0" max="100" step="10"> <b id="music-state"></b></label>
+      <label class="slider" for="sound">効果音 <input id="sound" type="range" min="0" max="100" step="10"> <b id="sound-state"></b></label>
+      <label for="fast"><input id="fast" type="checkbox"> 戦闘の演出を速くする <b id="fast-state"></b></label>
+      <dl id="save-info" class="stats"></dl>
+      <p class="note">自動で保存されます。データはこのブラウザの中だけにあります</p>
+      <button id="guide-again" class="sub" type="button">遊び方をもう一度見る</button>
+      <button id="erase" class="sub" type="button">セーブデータをすべて消す</button>
+      <button id="settings-close" class="main" type="button">閉じる</button>
+    </div>
+  </div>
+
+  <div id="toast" role="status" hidden></div>
+  <div id="floor-title" aria-hidden="true" hidden><small></small><b></b></div>
+
+  <div id="gacha" role="dialog" aria-modal="true" aria-labelledby="gacha-text" hidden>
+    <div>
+      <div id="gacha-box"></div>
+      <h2 id="gacha-rank"></h2>
+      <p id="gacha-text" role="status"></p>
+      <button id="gacha-ok" class="main" type="button">受け取る</button>
+    </div>
+  </div>
+
+  <div id="deck" role="dialog" aria-modal="true" aria-labelledby="deck-title" hidden>
+    <div>
+      <h2 id="deck-title"></h2>
+      <div id="deck-scroll"><div id="deck-relics"></div><div id="deck-cards" class="cards"></div></div>
+      <div class="row"><button id="deck-ok" class="main" type="button"></button><button id="deck-close" class="sub" type="button">閉じる</button></div>
+    </div>
+  </div>
+</main>
+<script src="js/data.js"></script>
+<script src="js/relics.js"></script>
+<script src="js/battle.js"></script>
+<script src="js/map.js"></script>
+<script src="js/quests.js"></script>
+<script src="js/meta.js"></script>
+<script src="js/run.js"></script>
+<script src="js/save.js"></script>
+<script src="js/sprites.js"></script>
+<script src="js/art.js"></script>
+<script src="js/monsters1.js"></script>
+<script src="js/monsters2.js"></script>
+<script src="js/monsters3.js"></script>
+<script src="js/relic-icons.js"></script>
+<script src="js/quest-icons.js"></script>
+<script src="js/scene.js"></script>
+<script src="js/cards-view.js"></script>
+<script src="js/sound.js"></script>
+<script src="js/tutorial.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

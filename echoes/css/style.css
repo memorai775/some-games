@@ -1,0 +1,302 @@
+:root{
+  color-scheme:dark;
+  --night:#110f24; --stone:#1d1a38; --edge:#3b3568; --ink:#f1ecff; --dim:#b3abd6;
+  --gold:#e0b354; --gold-dark:#8a6425; --magic:#79c4ff; --hp:#c93a55; --fire:#ff8a4a; --ice:#8fe3ff; --thunder:#ffe066;
+}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;background:var(--night);color:var(--ink);font:16px/1.4 DotGothic16,"MS Gothic","Hiragino Kaku Gothic ProN",monospace;-webkit-text-size-adjust:100%}
+h1,h2,p,dl,dd{margin:0}
+b{font-weight:400}
+button{font:inherit;color:inherit;touch-action:manipulation;cursor:pointer}
+button:focus-visible{outline:3px solid var(--magic);outline-offset:2px}
+
+#game{position:relative;display:flex;flex-direction:column;min-height:100%;overflow:hidden}
+header{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:8px max(16px,3vw);background:var(--stone);border-bottom:2px solid var(--gold-dark)}
+h1{font-size:18px;font-weight:400;line-height:1.1;color:var(--gold)}
+#info{display:flex;align-items:center;gap:16px;white-space:nowrap}
+#echoes{display:flex;gap:8px}
+#echoes button{display:flex;align-items:center;gap:5px;min-height:34px;padding:0 10px;background:#0e0c1c;border:2px solid var(--edge);color:var(--c)}
+#echoes i{width:12px;height:12px;border:2px solid var(--c);transform:rotate(45deg) scale(.8)}
+#echoes i.on{background:var(--c)}
+#echoes .burst{background:var(--c);color:#110f24;border-color:#fff}
+#echoes .burst i{background:#110f24;border-color:#110f24}
+.fire{--c:var(--fire)} .ice{--c:var(--ice)} .thunder{--c:var(--thunder)}
+#info button{min-height:34px;padding:0 10px;background:none;border:2px solid var(--edge)}
+#info button:disabled{opacity:.45}
+
+#stage{position:relative;flex:1 0 auto;height:0;min-height:max(230px,40vh);overflow:hidden}
+canvas{image-rendering:pixelated;display:block}
+#scene{position:absolute;inset:0;width:100%;height:100%}
+.unit{position:absolute;bottom:10px;width:min(38%,280px);transform:translateX(-50%)}
+#unit-player{left:27%} #unit-enemy{left:73%}
+.unit p{display:flex;justify-content:space-between;gap:8px;text-shadow:0 2px 0 #000,0 0 6px #000}
+.block{color:var(--magic)}
+.hp{position:relative;height:22px;background:#08070f;border:2px solid var(--gold-dark)}
+.hp i{position:absolute;inset:0 auto 0 0;background:var(--hp);box-shadow:inset 0 -5px 0 #8d2140;transition:width .25s}
+.hp span{position:absolute;inset:0;text-align:center;font-size:15px;line-height:18px;text-shadow:0 1px 0 #000,1px 0 0 #000,-1px 0 0 #000}
+#intent{position:absolute;left:73%;top:10px;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;padding:4px 14px;background:var(--stone);border:2px solid var(--hp);white-space:nowrap;line-height:1.25}
+#intent small{font-size:13px;color:var(--dim)}
+#intent b{font-size:22px;color:#ff8fa2}
+#intent em{font-style:normal;color:var(--ice);margin-left:6px}
+#floats .banner{left:50%;top:22%;font-size:clamp(30px,6vw,52px);animation-duration:1.1s}
+#floats span{position:absolute;top:38%;transform:translateX(-50%);font-size:30px;white-space:nowrap;text-shadow:0 3px 0 #000,2px 0 0 #000,-2px 0 0 #000;animation:float .9s ease-out forwards}
+@keyframes float{from{margin-top:0;opacity:1}70%{opacity:1}to{margin-top:-48px;opacity:0}}
+
+#panel{background:var(--stone);border-top:2px solid var(--gold-dark);padding:8px max(16px,3vw) max(12px,env(safe-area-inset-bottom))}
+#message{position:absolute;width:1px;height:1px;margin:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+#hand{display:flex;justify-content:center;gap:12px;height:214px;padding:10px 0 8px}
+.card{position:relative;width:150px;display:flex;flex-direction:column;align-items:center;padding:0 6px 6px;background:#2b2650;border:2px solid var(--gold);border-radius:0;box-shadow:0 4px 0 #0b0918;transition:transform .12s,opacity .12s}
+.card.attack{background:#48233f} .card.fire{background:#632b22} .card.ice{background:#1c4a6b} .card.thunder{background:#5b4a14} .card.multi{background:#4a2f7a}
+.card strong{font-weight:400;font-size:18px;padding:6px 0 4px 26px;width:100%;text-align:center;white-space:nowrap}
+.card canvas{width:72px;height:72px;margin:2px 0 4px}
+.card .cost{position:absolute;left:-6px;top:-8px;width:34px;height:34px;display:grid;place-items:center;font-size:20px;color:#0c1a33;background:var(--magic);border:2px solid #14315c}
+.card .text{flex:1;width:100%;display:grid;place-content:center;text-align:center;line-height:1.35;background:#0e0c1ccc}
+.card small{font-size:13px;color:var(--dim);line-height:1.5}
+.card[aria-disabled=true]{opacity:.5;cursor:not-allowed}
+.card.played{transform:translateY(-60px);opacity:0}
+.card.no{animation:no .25s}
+@keyframes no{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+@media(hover:hover){.card:not([aria-disabled=true]):not(.played):hover{transform:translateY(-8px)}}
+
+#controls{display:flex;justify-content:center;align-items:center;gap:clamp(12px,4vw,48px)}
+#energy{display:flex;align-items:center;gap:8px}
+#energy small,dt{font-size:14px;color:var(--dim)}
+#energy b{font-size:28px;line-height:1;color:var(--magic)}
+dl{display:flex;gap:16px}
+dl div{display:flex;align-items:baseline;gap:5px}
+dd{font-size:18px}
+#end-turn,.main{min-height:46px;padding:0 22px;background:var(--gold);color:#24170a;border:2px solid #fbe3a4;box-shadow:0 4px 0 var(--gold-dark);white-space:nowrap}
+#end-turn:disabled{opacity:.45;cursor:default}
+#end-turn:active:not(:disabled),.main:active{transform:translateY(3px);box-shadow:0 1px 0 var(--gold-dark)}
+
+#result,#setup,#deck,#altar,#record,#settings,#gacha{position:fixed;inset:0;z-index:5;display:grid;place-items:center;padding:16px;background:#090714cc}
+#result>div,#setup>div,#deck>div,#altar>div,#record>div,#settings>div,#gacha>div{width:min(100%,380px);padding:28px 20px;text-align:center;background:var(--stone);border:3px solid var(--gold)}
+h2{font-size:40px;font-weight:400;line-height:1.1;color:var(--gold)}
+#result.lost h2{color:#ff8fa2}
+#result p{margin:12px 0 22px}
+.main,.sub{width:100%;margin-top:12px}
+.sub{min-height:44px;background:none;border:2px solid var(--edge)}
+#setup{overflow-y:auto;padding:10px}
+#setup>div{width:min(100%,620px);padding:18px 16px}
+#setup h2{font-size:26px}
+fieldset{margin:10px 0 0;padding:0;border:0;text-align:left}
+legend{padding:0 0 4px;color:var(--dim)}
+#decks,#enemies{display:grid;gap:6px}
+#enemies{grid-template-columns:1fr 1fr}
+label{position:relative;display:block;padding:7px 10px;background:#0e0c1c;border:2px solid var(--edge);cursor:pointer}
+label:has(:checked){border-color:var(--gold);background:#352c5c}
+label:has(:focus-visible){outline:3px solid var(--magic)}
+label input{position:absolute;opacity:0}
+label small{display:block;font-size:13px;color:var(--dim)}
+
+@media(max-width:640px){
+  h1{font-size:15px}
+  header{flex-wrap:wrap;gap:6px 10px;padding-block:6px}
+  #info{gap:10px;font-size:14px}
+  #game:not([data-screen=battle]) #info{width:100%;justify-content:space-between}
+  #run-relics{order:3;width:100%}
+  .relic{width:32px;height:32px}
+  .card.up strong{font-size:14px;padding-left:20px}
+  #echoes{order:3;width:100%}
+  #echoes button{flex:1;justify-content:center}
+  .unit{width:43%}
+  #hand{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(2,126px);gap:12px 10px;height:auto}
+  .card{width:100%;padding:0 4px 4px}
+  .card strong{font-size:15px;padding:5px 0 2px 22px}
+  .card canvas{width:36px;height:36px;margin:0 0 2px}
+  .card .cost{width:28px;height:28px;font-size:17px;left:-5px;top:-6px}
+  .card .text{font-size:14px;line-height:1.25}
+  .card small{display:none}
+  #controls{justify-content:space-between;gap:8px;margin-top:4px}
+  #energy{flex-direction:column;gap:2px} #energy small{font-size:13px} #energy b{font-size:24px}
+  dl{gap:10px} dl div{flex-direction:column;align-items:center;gap:0} dt{font-size:13px;white-space:nowrap}
+  #end-turn{padding:0 14px}
+}
+/* ---- 拠点・マップ・部屋 ---- */
+#game:not([data-screen=battle]) .s-battle,#game:not([data-screen=home]) .s-home,#game:not([data-screen=map]) .s-map,#game:not([data-screen=room]) .s-room,
+#game[data-screen=home] header,#game[data-screen=home] .s-run,#game[data-screen=battle] .s-run{display:none!important}
+#home{flex:1;display:flex;flex-direction:column}
+#home-stage{position:relative;flex:1;min-height:150px;overflow:hidden}
+#home canvas{position:absolute;inset:0;width:100%;height:100%}
+#home-menu{padding:18px max(16px,50vw - 210px) 26px;text-align:center;background:var(--stone);border-top:3px solid var(--gold)}
+#home h2{font-size:clamp(32px,9vw,46px)} #home p{color:var(--dim);margin-top:6px} #home #notice{color:#ffb3bf}
+#game[data-screen=map]{height:100%}
+#map{flex:1;display:flex;flex-direction:column;height:0;min-height:300px}
+#map>p{padding:8px 16px;text-align:center;color:var(--dim)}
+#map-scroll{flex:1;overflow-y:auto;background:linear-gradient(90deg,#0b0918 0,transparent 22%,transparent 78%,#0b0918),repeating-linear-gradient(0deg,#110f24 0 3px,transparent 3px 44px),repeating-linear-gradient(90deg,#1a1735 0 3px,#231f42 3px 88px)}
+#map-body{position:relative;width:min(100%,680px);margin:auto}
+#map-body svg{position:absolute;inset:0;width:100%;height:100%}
+#map-body line{stroke:#57508a;stroke-width:4;stroke-dasharray:8 7}
+#map-body line.done{stroke:var(--gold);stroke-dasharray:none} #map-body line.open{stroke:var(--magic)}
+.node{position:absolute;width:68px;height:78px;transform:translate(-50%,-50%);padding:0;border:0;background:none;display:flex;flex-direction:column;align-items:center;font-size:13px;line-height:20px;text-shadow:0 1px 0 #000,0 0 4px #000}
+.node span{width:56px;height:56px;display:grid;place-items:center;background:#1d1a38;border:3px solid #57508a}
+.node canvas{width:36px;height:36px}
+.node:disabled{cursor:default;color:var(--dim)} .node:disabled canvas{opacity:.55}
+.node.gone{opacity:.4}
+.node.done{color:var(--gold)} .node.done span{border-color:var(--gold);background:#3a2c18}
+.node.here span{outline:3px solid #fff}
+.node.open span{border-color:#fff;background:#2c5a94;animation:pulse 1.1s steps(2) infinite}
+.node.boss{width:90px;height:104px} .node.boss span{width:78px;height:78px} .node.boss canvas{width:60px;height:60px;opacity:1}
+@keyframes pulse{50%{box-shadow:0 0 0 5px var(--magic)}}
+#room{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:16px max(16px,3vw) 24px;text-align:center;background:repeating-linear-gradient(0deg,#0d0b1c 0 3px,transparent 3px 44px),repeating-linear-gradient(90deg,#15122b 0 3px,#1b1835 3px 88px)}
+#room>canvas{width:96px;height:96px} #room h2{font-size:32px} #room>p{max-width:36em}
+#room .main,#room .sub{width:min(100%,380px);margin:0}
+#room .choice{width:min(100%,460px);min-height:52px;padding:8px 14px;background:#2b2650;border:2px solid var(--gold)} #room .choice small{display:block;color:var(--dim);font-size:14px}
+#room button:disabled{opacity:.45;cursor:default}
+.gold{color:#ffd97c}
+.cards{display:flex;flex-wrap:wrap;justify-content:center;gap:16px;padding:10px 0;width:100%}
+.cards .card{min-height:196px}
+.cards .item{display:flex;flex-direction:column;gap:8px;align-items:center}
+.card.up{border-color:#fff3cf} .card.up strong{color:#ffe9a8}
+.card.picked{outline:4px solid var(--magic);transform:translateY(-4px)}
+#deck{padding:10px;grid-template-rows:minmax(0,1fr)} #deck>div{width:min(100%,900px);max-height:100%;display:flex;flex-direction:column;padding:14px 12px} #deck h2{font-size:24px}
+#deck-scroll{overflow-y:auto;flex:1} #deck-cards{gap:14px 12px}
+#deck-relics p{display:flex;align-items:center;gap:10px;padding:6px 8px;text-align:left} #deck-relics canvas{width:36px;height:36px;flex:none}
+#run-relics,#battle-relics{display:flex;gap:6px;flex-wrap:wrap} #run-relics:empty{display:none!important}
+#battle-side{position:absolute;left:8px;top:8px;z-index:1;max-width:46%}
+#auras{display:flex;flex-wrap:wrap;gap:4px;margin-top:5px} #auras span{padding:1px 6px;font-size:13px;color:var(--c);background:#0e0c1ccc;border:1px solid var(--c)}
+#intent-other{font-size:15px;color:#ffd97c}
+.relic{width:36px;height:36px;padding:0;display:grid;place-items:center;background:#0e0c1ccc;border:2px solid var(--gold-dark)} .relic canvas{width:24px;height:24px}
+#intent-later{font-size:14px;color:var(--dim)}
+.choice.with{display:grid;grid-template-columns:48px 1fr;align-items:center;text-align:left;gap:12px} .choice.with canvas{width:48px;height:48px;grid-row:span 2}
+.shards{color:#c9a8ff!important;font-size:18px} .note{font-size:14px;color:var(--dim)}
+#altar,#settings{overflow-y:auto;padding:10px} #altar>div,#settings>div{width:min(100%,520px);padding:20px 16px} #altar h2,#settings h2{font-size:28px}
+#altar-list{display:grid;gap:10px;margin:12px 0}
+.upgrade{display:grid;grid-template-columns:48px minmax(0,1fr) auto;gap:4px 12px;align-items:center;text-align:left;padding:10px;background:#0e0c1c;border:2px solid var(--edge)}
+.upgrade canvas{width:48px;height:48px} .upgrade small{display:block;color:var(--dim);font-size:14px} .upgrade .pips{color:#c9a8ff;letter-spacing:2px}
+.upgrade button{min-height:46px;min-width:92px;padding:0 8px;background:var(--gold);color:#24170a;border:2px solid #fbe3a4} .upgrade button:disabled{background:none;color:var(--dim);border-color:var(--edge);cursor:default}
+#settings label{margin:14px 0;text-align:left} #settings label b{float:right;color:var(--gold)}
+#hand.many .card strong{font-size:14px;padding-left:22px} #hand.many .card .text{font-size:14px}
+.row{display:flex;gap:10px}
+.row button{padding:0 6px}
+dl.stats{justify-content:center;gap:24px;flex-wrap:wrap} dl.stats dd{font-size:24px}
+@media(max-width:640px){.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px 10px}.cards .card{min-height:130px}.cards.four{grid-template-columns:repeat(2,minmax(0,150px))}.cards .item .card{width:100%}.cards .item{align-items:stretch}#room>canvas{width:72px;height:72px}}
+/* 横向きのスマホなど、高さが低い画面 */
+@media(max-height:560px) and (min-width:641px){
+  header{padding-block:2px}
+  #stage{min-height:142px}
+  #intent{top:4px;padding:0 10px}
+  #intent small{display:none}
+  #panel{padding-block:2px 6px}
+  #hand{height:118px;padding:8px 0 6px}
+  .card strong{font-size:15px;padding:3px 0 2px 24px}
+  .card canvas{width:36px;height:36px;margin:0}
+  .card small{display:none}
+  .card .text{font-size:14px;line-height:1.2}
+}
+@media(max-height:560px){#room{justify-content:flex-start}#room>canvas{display:none}#home-menu{padding-block:8px 14px}#home h2 br{display:none}#home h2{font-size:28px}#home p{margin:0}.cards .card{min-height:130px}}
+@media(prefers-reduced-motion:reduce){
+  .node.open span{animation:none;box-shadow:0 0 0 4px var(--magic)}
+  .card,.hp i{transition:none} .card.no{animation:none}
+  @keyframes float{from{opacity:1}to{opacity:1}}
+}
+/* 手札が7枚以上のとき（スマホ）。共通の指定より後ろに置く */
+@media(max-width:640px){
+  #hand.many{grid-template-columns:repeat(4,minmax(0,1fr));gap:10px 7px} #hand.many .card{padding:0 2px 3px} #hand.many .card strong{font-size:13px;padding-left:14px;letter-spacing:-1px} #hand.many .card .text{font-size:13px;line-height:1.2} #hand.many .card .cost{width:24px;height:24px;font-size:15px}
+}
+@media(max-width:640px){#hand.many .card .text{letter-spacing:-1px}}
+@media(max-width:380px){#hand.many .card strong{font-size:12px;padding-left:12px} .card.up strong{font-size:13px;letter-spacing:-1px;padding-left:18px}}
+@media(min-width:641px) and (max-width:900px){#hand.many{gap:6px} #hand.many .card{padding:0 2px 4px} #hand.many .card strong{font-size:13px;padding-left:18px;letter-spacing:-1px}}
+/* ---- 術カード・ガチャ ---- */
+.card.power{background:#3a3368;border-style:double;border-width:4px}
+.odds{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 12px;font-size:14px;color:var(--dim)} .odds .t2{color:#ffe066} .odds .t3{color:#ff8fd0}
+#gacha{z-index:7} #gacha-box{width:150px;height:150px;margin:0 auto 14px;display:grid;place-items:center;background:#0e0c1c;border:4px solid var(--edge)} #gacha-box canvas{width:96px;height:96px}
+#gacha.t0 #gacha-box{border-color:#777} #gacha.t1 #gacha-box{border-color:var(--magic)} #gacha.t2 #gacha-box{border-color:#ffe066;box-shadow:0 0 0 6px #6b5510} #gacha.t3 #gacha-box{border-color:#ff8fd0;box-shadow:0 0 0 6px #7a2a5c,0 0 0 12px #3a1730}
+#gacha p{margin:10px 0 18px;min-height:3em} #gacha h2{font-size:30px;min-height:1.1em} #gacha.t3 h2{color:#ff8fd0} #gacha.t0 h2{color:var(--dim)}
+#gacha.spin #gacha-box{animation:no .16s infinite}
+@media(prefers-reduced-motion:reduce){#gacha.spin #gacha-box{animation:none}}
+/* ---- 階層ごとの色 ---- */
+#game[data-floor="1"]{--wall:#1c3147;--joint:#12202f}
+#game[data-floor="2"]{--wall:#3c1c33;--joint:#250f20}
+#game[data-floor="3"]{--wall:#47241a;--joint:#2c1410}
+#game[data-floor="4"]{--wall:#143a44;--joint:#0c242c}
+#game[data-floor="5"]{--wall:#26401f;--joint:#162812}
+#game[data-floor="6"]{--wall:#2c3038;--joint:#1a1d24}
+#game[data-floor="7"]{--wall:#46341a;--joint:#2a1e0f}
+#game[data-floor="8"]{--wall:#32164a;--joint:#1d0c2e}
+#game[data-floor="9"]{--wall:#30181e;--joint:#190b10}
+#game[data-floor]:not([data-floor="0"]) #map-scroll{background:linear-gradient(90deg,#0b0918 0,transparent 22%,transparent 78%,#0b0918),repeating-linear-gradient(0deg,#0e0b1c 0 3px,transparent 3px 44px),repeating-linear-gradient(90deg,var(--joint) 0 3px,var(--wall) 3px 88px)}
+#game[data-floor]:not([data-floor="0"]) #room{background:repeating-linear-gradient(0deg,#0d0b1c 0 3px,transparent 3px 44px),repeating-linear-gradient(90deg,#0d0b1c 0 3px,var(--joint) 3px 88px)}
+/* ---- 演出 ---- */
+#stage.shake{animation:shake .32s steps(6)} @keyframes shake{0%,100%{transform:none}20%{transform:translate(-7px,3px)}40%{transform:translate(6px,-4px)}60%{transform:translate(-4px,-2px)}80%{transform:translate(3px,2px)}}
+#floats .big{font-size:46px}
+#floor-title{position:fixed;inset:0;z-index:8;display:grid;place-content:center;text-align:center;pointer-events:none;background:#0b0918cc;animation:floor 2s both} #floor-title[hidden]{display:none}
+#floor-title small{font-size:20px;color:var(--dim)} #floor-title b{font-size:clamp(34px,9vw,60px);font-weight:400;color:var(--gold,#e0b354)}
+@keyframes floor{0%{opacity:0}15%,70%{opacity:1}100%{opacity:0}}
+@media(prefers-reduced-motion:reduce){#stage.shake,#floor-title{animation:none}}
+/* ---- 音量 ---- */
+.slider{display:grid!important;grid-template-columns:4em 1fr 3em;align-items:center;gap:10px} #settings .slider input{appearance:auto;position:static;opacity:1;width:100%;height:32px;margin:0;pointer-events:auto;accent-color:#e0b354} .slider b{text-align:right;font-weight:400}
+/* ---- 案内 ---- */
+#guide{position:fixed;inset:0;z-index:9} #guide.plain{background:#0b0918cc}
+#guide-ring{position:absolute;border:3px solid #ffe066;box-shadow:0 0 0 200vmax #0b0918c4;pointer-events:none}
+#guide-panel{position:absolute;left:50%;transform:translateX(-50%);width:min(94vw,400px);padding:12px 16px 14px;background:var(--stone);border:3px solid var(--edge);text-align:center}
+#guide-panel small{color:var(--dim)} #guide-panel h2{font-size:22px;margin:2px 0 6px} #guide-panel p{margin:0 0 12px;font-size:16px;line-height:1.5}
+#guide-panel .row{display:flex;gap:10px} #guide-panel .row button{flex:1;margin:0}
+
+/* ---- 特性と状態の札 ---- */
+.chips{display:flex;flex-wrap:wrap;gap:3px;margin-top:4px;padding:0;background:none;border:0;box-shadow:none;width:100%;min-height:0;font:inherit;color:inherit;cursor:pointer} .chips[hidden]{display:none}
+.chips span{padding:1px 5px;font-size:13px;line-height:1.35;white-space:nowrap;color:#ffb9c4;background:#0e0c1ce0;border:1px solid #b5485c} .chips .good{color:#ffe9a8;border-color:#b58a2e}
+#player-states{cursor:default} #player-states span{color:#d8ff9a;border-color:#6d9a38}
+#trait-info{position:absolute;z-index:2;left:50%;top:50%;transform:translate(-50%,-50%);width:min(94%,460px);max-height:96%;overflow:auto;padding:10px 14px;display:grid;gap:6px;text-align:left;font:inherit;font-size:15px;line-height:1.4;color:var(--text,#fff);background:var(--stone);border:3px solid #b5485c;cursor:pointer} #trait-info[hidden]{display:none}
+#trait-info b{font-weight:400;text-align:center} #trait-info i{display:inline-block;margin-right:8px;font-style:normal;color:#ffb9c4} #trait-info small{text-align:center;color:var(--dim)}
+#enemies h3{grid-column:1/-1;margin:8px 0 0;font-size:15px;font-weight:400;color:var(--gold)}
+/* ---- 低い画面（小さいスマホ・横向き）での配置 ---- */
+#stage{--px:27%;--ex:73%} #stage[data-shape="row"]{--px:10%;--ex:87%}
+#stage[data-shape="short"] #intent{top:4px;padding:1px 8px} #stage[data-shape="short"] .unit{bottom:3px}
+#stage[data-shape="row"] #intent{left:63%;top:4px} #stage[data-shape="row"] .unit{bottom:8px;width:26%} #stage[data-shape="row"] #unit-player{left:32%} #stage[data-shape="row"] #unit-enemy{left:63%}
+#stage[data-shape="short"] #battle-side{top:4px}
+#battle-relics.many{gap:2px} #battle-relics.many .relic{width:26px;height:26px;border-width:1px}
+.chips .up{color:#fff;background:#8a2438} .unit p span{white-space:nowrap}
+@media(max-height:560px) and (min-width:641px){#hand .card{padding-inline:2px} #hand .card .text{letter-spacing:-1px;white-space:normal}}
+@media(max-height:560px) and (min-width:641px){#hand .card canvas{width:28px;height:28px}}
+/* 背の高い敵：顔が隠れないように「次の行動」を動かす。広い画面は敵の左どなり、スマホは敵の足もと。レリックと効果の表示は動かさない */
+#stage[data-tall] #intent{left:auto;right:var(--ir);transform:none;padding:3px 10px}
+@media(max-width:640px){
+  #intent{max-width:calc(54% - 6px);padding-inline:6px} #stage[data-shape="short"] #intent small,#stage[data-tall] #intent small{display:none}
+  #intent :is(#intent-other,#intent-later){white-space:normal;text-align:center;font-size:13px;line-height:1.15;letter-spacing:-.3px} #intent b{font-size:18px} #intent em{margin-left:0}
+  #intent{width:max-content}
+  #stage[data-tall] #intent{left:73%;right:auto;top:auto;bottom:var(--ib);transform:translateX(-50%);padding:1px 6px}
+}
+/* 低いスマホ：カードの余白を詰めて戦闘画面を広げる。レリックと効果は左上のまま、2段のレリックの下に効果を1列で並べる */
+@media(max-width:640px) and (max-height:790px){
+  #stage{min-height:max(158px,min(40vh,calc(100vh - 402px)))}
+  #hand,#hand.many{grid-template-rows:repeat(2,106px)} #hand .card canvas{width:30px;height:30px}
+}
+#stage[data-shape="short"] #battle-side{max-width:none} #stage[data-shape="short"] #battle-relics{max-width:calc(50vw + 2px);gap:2px 1px} #stage[data-shape="short"] #auras{flex-wrap:nowrap;gap:3px;margin-top:3px} #stage[data-shape="short"] #auras span{padding:0 3px;font-size:12px;white-space:nowrap}
+#stage[data-shape="short"] #intent{max-width:46%}
+#auras i{font-style:normal} #stage[data-shape="short"] #auras span+span i{display:none}
+#stage[data-shape="short"] #traits{gap:2px} #stage[data-shape="short"] #traits span{padding:0 3px;font-size:12px;letter-spacing:-.5px}
+@media(min-width:641px) and (max-width:1000px){#stage[data-tall] #intent{left:73%;right:auto;top:auto;bottom:var(--ib);transform:translateX(-50%);width:max-content;max-width:52%}}
+
+/* 封印：鎖で縛られたカードと、残り枚数の札 */
+#hand .card.sealed{opacity:1;background:#2a2733;border-color:#7d6a9c}
+#hand .card.sealed>*{opacity:.35}
+#hand .card.sealed::before{content:"";position:absolute;inset:0;z-index:1;background:
+  repeating-linear-gradient(90deg,#b7a3d6 0 10px,#4b3d66 10px 14px) 0 30%/100% 8px no-repeat,
+  repeating-linear-gradient(90deg,#4b3d66 0 4px,#b7a3d6 4px 14px) 0 78%/100% 8px no-repeat}
+#hand .card.sealed::after{content:"封印";position:absolute;z-index:2;left:50%;top:54%;transform:translate(-50%,-50%);padding:1px 8px;white-space:nowrap;font-size:16px;line-height:1.4;color:#fff;background:#5a2f8a;border:2px solid #c49bff}
+#hand .card.locking{animation:no .25s}
+#traits .seal{color:#d9c2ff} #traits .seal.near{color:#24170a;background:#ffd97c} #traits .seal.on{color:#fff;background:#5a2f8a}
+@media(prefers-reduced-motion:reduce){#hand .card.locking{animation:none}}
+@media(max-width:640px){#traits{gap:2px} #traits span{padding:0 3px;font-size:12px;letter-spacing:-.5px}}
+
+/* ---- クエスト（依頼と記録） ---- */
+#quest-bar{display:grid;grid-template-columns:32px minmax(0,1fr) auto;gap:10px;align-items:center;width:min(100% - 20px,560px);margin:0 auto 8px;padding:6px 10px;background:#2b2650;border:2px solid var(--gold)}
+#quest-bar canvas{width:32px;height:32px} #quest-bar small{display:block;font-size:13px;line-height:1.35;color:var(--dim)} #quest-bar b{font-weight:400;font-size:20px;color:#ffd97c;white-space:nowrap}
+#quest-bar.done{background:#2f4a26;border-color:#9be37a} #quest-bar.done b{color:#c8f7ae} #quest-bar.done small{color:#dff5d2} #quest-bar.failed{border-color:var(--edge);opacity:.6}
+#room .offer{padding:10px 14px} #room .offer i{display:block;font-style:normal;font-size:14px;color:#c9a8ff} #room .offer small b{font-weight:400} .quest-got{padding:6px 14px;background:#2f4a26;border:2px solid #9be37a}
+#open-record b{display:inline-block;min-width:1.5em;margin-left:6px;font-weight:400;color:#24170a;background:#ffd97c}
+#record{overflow-y:auto;padding:10px} #record>div{width:min(100%,600px);padding:20px 16px} #record h2{font-size:28px}
+#record-list{display:grid;gap:8px;margin:12px 0}
+.deed{display:grid;grid-template-columns:40px minmax(0,1fr) auto;gap:4px 12px;align-items:center;text-align:left;padding:8px 10px;background:#0e0c1c;border:2px solid var(--edge)}
+.deed canvas{width:40px;height:40px} .deed small{display:block;color:var(--dim);font-size:14px;line-height:1.35} .deed .gift{color:#c9a8ff}
+.deed.going canvas{opacity:.6} .deed.done{opacity:.6} .deed.ready{border-color:#ffd97c;background:#3a2c18}
+.meter{position:relative;height:16px;margin:4px 0;background:#2a2444} .meter i{position:absolute;inset:0 auto 0 0;background:#8a5bea} .meter span{position:relative;display:block;text-align:center;font-size:13px;line-height:16px;text-shadow:0 1px 0 #000} .deed.ready .meter i{background:#a8741c}
+.deed button{min-height:46px;min-width:76px;padding:0 6px;background:var(--gold);color:#24170a;border:2px solid #fbe3a4} .deed button:disabled{background:none;color:var(--dim);border-color:var(--edge);cursor:default} .deed.going button{visibility:hidden;min-width:0;width:0;padding:0}
+#toast{position:fixed;z-index:8;left:50%;top:10px;transform:translateX(-50%);width:max-content;max-width:min(94vw,560px);padding:10px 18px;text-align:center;pointer-events:none;color:#fff;background:#2f4a26;border:3px solid #9be37a;box-shadow:0 5px 0 #0b0918;animation:drop .25s} #toast.bad{background:#3a2430;border-color:#a9677a} #toast span{display:block}
+@keyframes drop{from{transform:translate(-50%,-80px)}}
+@media(prefers-reduced-motion:reduce){#toast{animation:none}}
+@media(max-height:560px){#quest-bar{padding:2px 10px;margin-bottom:4px} #quest-bar canvas{width:24px;height:24px}}
+#open-record{white-space:nowrap} @media(max-width:380px){#open-record b{min-width:1.2em;margin-left:3px}}
