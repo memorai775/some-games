@@ -44,6 +44,7 @@ main{flex:1;display:flex;min-height:560px}
 
 .kyouya{--c:#4a0f1b;--h:#ff9aa6;--s:clamp(26px,2.7vw,42px)}
 .kyouya strong{font-family:"Shippori Mincho B1","Hiragino Mincho ProN","Yu Mincho",serif;font-weight:800}
+.kyouya em{display:inline-block;padding:3px 10px;background:#ff9aa6;color:#3a0913;font:700 14px/1.4 "Zen Kaku Gothic New","Hiragino Sans",sans-serif;vertical-align:middle}
 .kyouya .art{bottom:176px}
 .kyouya .bg{object-position:42% 40%}
 

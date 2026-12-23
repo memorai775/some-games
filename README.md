@@ -7,7 +7,7 @@
 | ゆーるぴーじー | https://memorai775.github.io/-game/ へのリンク（中身は `-game` リポジトリ） |
 | Blade & Bullet Arena | `blade-bullet/`（パソコン専用） |
 | Echoes of the Abyss | `echoes/` |
-| 狂夜の校舎 | `kyouya/` |
+| 狂夜の校舎（お試し版） | `kyouya/` |
 
 ## ゲームを増やすには
 
