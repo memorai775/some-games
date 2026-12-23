@@ -1,0 +1,14 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // 自分のセーブだけ読み書きできる。ほかの場所は誰も使えない。
+    match /abyss/{uid} {
+      function mine() { return request.auth != null && request.auth.uid == uid; }
+      allow get, delete: if mine();
+      allow create, update: if mine()
+        && request.resource.data.keys().hasOnly(['data', 'by'])
+        && request.resource.data.data is string && request.resource.data.data.size() < 200000
+        && request.resource.data.by is string && request.resource.data.by.size() < 100;
+    }
+  }
+}

@@ -14,7 +14,11 @@
     if (screen !== 'battle') EOA.sound.music(screen === 'home' || !run ? 'home' : ['over', 'clear'].includes(run.s.phase) ? '' : 'map' + run.s.floor);
   };
   // 何かが決まるたびに保存してから画面を作り直す
-  const store = () => { EOA.deeds.sync(meta, run); saved = EOA.save.write(meta, run); };
+  const store = () => {
+    const before = EOA.save.raw();
+    EOA.deeds.sync(meta, run); saved = EOA.save.write(meta, run);
+    if (EOA.save.raw() !== before) EOA.cloud.changed();
+  };
   const commit = () => { store(); go(); };
   // 操作が受け付けられたときだけ進める（二重押しは run 側が false を返す）
   const act = (fn) => () => {
@@ -110,6 +114,7 @@
     const text = notice || (saved ? '' : 'このブラウザでは保存できないため、閉じると進行が消えます');
     $('notice').hidden = !text; $('notice').textContent = text;
     show('home');
+    EOA.cloud.atHome();
   }
   $('continue').addEventListener('click', go);
   $('new-run').addEventListener('click', () => {
@@ -275,6 +280,7 @@
     eraseArmed = false;
     $('guide-again').textContent = meta.settings.guided ? '遊び方をもう一度見る' : '次の戦闘のはじめに説明が出ます';
     $('erase').textContent = 'セーブデータをすべて消す';
+    drawCloud();
     $('fast').checked = meta.settings.fast; $('fast-state').textContent = meta.settings.fast ? 'オン' : 'オフ';
     EOA.battleUI.fast = meta.settings.fast;
     EOA.sound.set(meta.settings);
@@ -282,14 +288,16 @@
     const info = [['冒険した回数', meta.record.runs], ['クリア', meta.record.clears], ['冒険の途中', run ? 'あり' : 'なし'], ['セーブ', saved ? '正常' : '使えない']];
     $('save-info').replaceChildren(...info.map(([k, v]) => h('div', {}, h('dt', {}, k), h('dd', {}, String(v)))));
   }
-  $('open-settings').addEventListener('click', () => { drawSettings(); $('settings').hidden = false; $('settings-close').focus({ preventScroll: true }); });
+  $('open-settings').addEventListener('click', () => { EOA.cloud.load(); drawSettings(); $('settings').hidden = false; $('settings-close').focus({ preventScroll: true }); });
   $('settings-close').addEventListener('click', () => { $('settings').hidden = true; home(); });
   $('fast').addEventListener('change', () => { meta.settings.fast = $('fast').checked; store(); drawSettings(); });
   for (const k of ['music', 'sound']) $(k).addEventListener('input', () => { meta.settings[k] = Number($(k).value); store(); drawSettings(); if (k === 'sound') EOA.sound.play('good'); });
   $('guide-again').addEventListener('click', () => { meta.settings.guided = false; store(); $('guide-again').textContent = '次の戦闘のはじめに説明が出ます'; });
   $('erase').addEventListener('click', () => {
-    if (!eraseArmed) { eraseArmed = true; $('erase').textContent = '欠片も強化も消えます。もう一度押すと消去'; return; }
-    EOA.save.erase(); meta = EOA.meta.clean(null); run = null; drawSettings();
+    if (!eraseArmed) { eraseArmed = true; $('erase').textContent = EOA.cloud.user ? 'ネットのセーブも消えます。もう一度押すと消去' : '欠片も強化も消えます。もう一度押すと消去'; return; }
+    EOA.save.erase(); meta = EOA.meta.clean(null); run = null; EOA.cloud.forget();
+    if (EOA.cloud.user) store(); // 空になったことをネットにも伝える
+    drawSettings();
   });
 
   // ---- お試しバトル（冒険の保存には影響しない） ----
@@ -332,11 +340,71 @@
     trial();
   });
 
+  // ---- ネットへの保存 ----
+  const CLOUD_TEXT = { load: '準備しています…', out: 'ログインしていません', sync: 'ネットに保存しています…', ok: 'ネットにも保存ずみ', wait: 'まだネットに送れていません（この端末には保存ずみ）', ask: '別の端末のセーブと内容が違います', old: '新しい版のセーブがあります。ページを読み込み直してください' };
+  let removeArmed = false;
+  function drawCloud() {
+    const c = EOA.cloud, on = !!c.user;
+    $('cloud').hidden = !c.enabled();
+    if (!c.enabled()) return;
+    removeArmed = false; $('cloud-remove').textContent = 'ネットのセーブを消す';
+    $('save-note').textContent = on ? '自動で、この端末とネットの両方に保存されます' : '自動で保存されます。データはこのブラウザの中だけにあります';
+    $('cloud-state').textContent = CLOUD_TEXT[c.state] + (on && c.user.email ? `　${c.user.email}` : '');
+    $('cloud-state').className = c.state;
+    const error = on && c.state === 'wait' && c.error.startsWith('HTTP') ? `ネットに保存できませんでした（${c.error}）` : on && c.state === 'wait' && !/[ぁ-ん]/.test(c.error) ? '' : c.error;
+    $('cloud-error').hidden = !error; $('cloud-error').textContent = error;
+    const main = !on ? 'Googleでログイン' : c.state === 'ask' ? 'どちらを使うか選ぶ' : c.state === 'wait' ? '今すぐ送る' : '';
+    $('cloud-main').hidden = !main; $('cloud-main').textContent = main; $('cloud-main').disabled = c.state === 'load';
+    $('cloud-note').hidden = on; $('cloud-more').hidden = !on;
+  }
+  const summary = (d) => {
+    const s = d.run && d.run.s;
+    return [`冒険${d.meta.record.runs}回・クリア${d.meta.record.clears}回`, `欠片${d.meta.shards}・強化${Object.values(d.meta.upgrades).reduce((a, b) => a + b, 0)}段階`, s ? `冒険の途中（第${s.floor + 1}階層）` : '冒険の途中ではない'];
+  };
+  function drawChoice() {
+    const c = EOA.cloud.choice, was = $('choose-save').hidden;
+    $('choose-save').hidden = !c;
+    if (!c || !was) return;
+    $('choose-text').textContent = c.remote ? 'この端末とネットで内容が違います' : 'この端末には、別のアカウントで遊んだセーブがあります';
+    const row = (name, lines, which) => h('button', { type: 'button', class: 'choice', onclick: () => EOA.cloud.choose(which) }, h('span', {}, name, ...lines.map((t) => h('small', {}, t))));
+    const at = c.remote && new Date(c.remote.version);
+    $('choose-list').replaceChildren(row('この端末のセーブ', summary(c.local), 'local'),
+      c.remote ? row('ネットのセーブ', [...summary(c.found), `最後の保存：${at.toLocaleString('ja-JP', { month: 'long', day: 'numeric', hour: 'numeric', minute: '2-digit' })}`], 'remote') : row('はじめから', ['新しいセーブを作る'], 'remote'));
+    $('choose-list').querySelector('button').focus({ preventScroll: true });
+  }
+  $('choose-later').addEventListener('click', () => EOA.cloud.choose('later'));
+  $('cloud-main').addEventListener('click', () => { if (!EOA.cloud.user) EOA.cloud.login(); else EOA.cloud.resume(); });
+  $('cloud-out').addEventListener('click', () => EOA.cloud.logout());
+  $('cloud-remove').addEventListener('click', () => {
+    if (!removeArmed) { removeArmed = true; $('cloud-remove').textContent = 'もう一度押すと消去'; return; }
+    EOA.cloud.remove();
+  });
+  // 起動してすぐは、別の端末の続きがないか確かめ終わるまで少しだけ待ってもらう
+  let checking = false;
+  const waitHome = (on) => { checking = on; for (const id of ['continue', 'new-run']) $(id).disabled = on; $('home-check').hidden = !on; };
+  const boot = () => {
+    const loaded = EOA.save.read();
+    run = loaded.run; meta = loaded.meta; known = null;
+    EOA.battleUI.fast = meta.settings.fast; EOA.sound.set(meta.settings);
+    return loaded;
+  };
+
   // ---- 起動 ----
-  const loaded = EOA.save.read();
-  run = loaded.run; meta = loaded.meta;
+  const loaded = boot();
   if (run || meta.record.runs) store(); // 古い形式から移した内容をすぐ保存する
-  EOA.battleUI.fast = meta.settings.fast; EOA.sound.set(meta.settings);
   if (run && ['over', 'clear'].includes(run.s.phase)) go(); // 結果画面の途中で閉じたとき
   else home(loaded.problem ? `前の冒険を読み込めなかったため、新しく始めます（${loaded.problem}）` : '');
+  const inSettings = () => !$('settings').hidden;
+  const started = EOA.cloud.start({
+    raw: () => EOA.save.raw() || EOA.save.pack(meta, run),
+    // 拠点にいるときだけ差しかえる（戦闘や報酬の途中では変えない）
+    canReplace: () => $('game').dataset.screen === 'home' && $('setup').hidden && $('altar').hidden && $('record').hidden,
+    replace: (raw) => {
+      EOA.save.put(raw || EOA.save.pack(EOA.meta.clean(null), null)); boot();
+      home(raw ? 'ネットのセーブを読み込みました' : ''); if (inSettings()) drawSettings();
+    },
+    update: () => { if (inSettings()) drawCloud(); drawChoice(); if (checking && ['out', 'ok', 'wait', 'ask', 'old'].includes(EOA.cloud.state)) waitHome(false); },
+    conflict: () => { $('toast').replaceChildren(h('span', {}, '別の端末のセーブが見つかった。拠点に戻ると選べる')); $('toast').className = 'bad'; $('toast').hidden = false; clearTimeout(toastTimer); toastTimer = setTimeout(() => { $('toast').hidden = true; }, 5000); },
+  });
+  if (EOA.cloud.enabled() && EOA.cloud.linked()) { waitHome(true); started.then(() => waitHome(false)); setTimeout(() => waitHome(false), 5000); }
 })(window);

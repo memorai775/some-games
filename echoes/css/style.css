@@ -71,8 +71,8 @@ dd{font-size:18px}
 #end-turn:disabled{opacity:.45;cursor:default}
 #end-turn:active:not(:disabled),.main:active{transform:translateY(3px);box-shadow:0 1px 0 var(--gold-dark)}
 
-#result,#setup,#deck,#altar,#record,#settings,#gacha{position:fixed;inset:0;z-index:5;display:grid;place-items:center;padding:16px;background:#090714cc}
-#result>div,#setup>div,#deck>div,#altar>div,#record>div,#settings>div,#gacha>div{width:min(100%,380px);padding:28px 20px;text-align:center;background:var(--stone);border:3px solid var(--gold)}
+#result,#setup,#deck,#altar,#record,#settings,#choose-save,#gacha{position:fixed;inset:0;z-index:5;display:grid;place-items:center;padding:16px;background:#090714cc}
+#result>div,#setup>div,#deck>div,#altar>div,#record>div,#settings>div,#choose-save>div,#gacha>div{width:min(100%,380px);padding:28px 20px;text-align:center;background:var(--stone);border:3px solid var(--gold)}
 h2{font-size:40px;font-weight:400;line-height:1.1;color:var(--gold)}
 #result.lost h2{color:#ff8fa2}
 #result p{margin:12px 0 22px}
@@ -300,3 +300,10 @@ dl.stats{justify-content:center;gap:24px;flex-wrap:wrap} dl.stats dd{font-size:2
 @media(prefers-reduced-motion:reduce){#toast{animation:none}}
 @media(max-height:560px){#quest-bar{padding:2px 10px;margin-bottom:4px} #quest-bar canvas{width:24px;height:24px}}
 #open-record{white-space:nowrap} @media(max-width:380px){#open-record b{min-width:1.2em;margin-left:3px}}
+
+/* ---- ネットへの保存 ---- */
+#cloud{margin:14px 0;padding:12px;background:#0e0c1c;border:2px solid var(--edge)} #cloud p{margin:0 0 8px;overflow-wrap:anywhere} #cloud .main{width:100%} #cloud .row{margin:0}
+#cloud-state.ok{color:#c8f7ae} #cloud-state.wait,#cloud-state.ask,#cloud-state.old{color:#ffd97c} #cloud-error{color:#ff9aa8}
+#choose-save{overflow-y:auto;z-index:7} #choose-save>div{width:min(100%,460px);padding:20px 16px} #choose-save h2{font-size:26px} #choose-list{display:grid;gap:10px;margin:12px 0} #choose-list small{display:block}
+#home button:disabled{opacity:.5;cursor:default}
+#cloud #cloud-main{margin-bottom:14px} #choose-list .choice{padding:10px 14px;line-height:1.5;background:#2b2650;border:2px solid var(--gold)} #choose-list small{color:var(--dim);font-size:14px}

@@ -34,6 +34,7 @@
       <p>深淵に響く残響</p>
       <p id="home-shards"></p>
       <p id="notice" role="status" hidden></p>
+      <p id="home-check" role="status" hidden>ネットのセーブを確かめています…</p>
       <button id="continue" class="main" type="button">続きから</button>
       <button id="new-run" class="main" type="button">冒険に出る</button>
       <div class="row">
@@ -126,13 +127,32 @@
       <label class="slider" for="sound">効果音 <input id="sound" type="range" min="0" max="100" step="10"> <b id="sound-state"></b></label>
       <label for="fast"><input id="fast" type="checkbox"> 戦闘の演出を速くする <b id="fast-state"></b></label>
       <dl id="save-info" class="stats"></dl>
-      <p class="note">自動で保存されます。データはこのブラウザの中だけにあります</p>
+      <p id="save-note" class="note">自動で保存されます。データはこのブラウザの中だけにあります</p>
+      <section id="cloud" aria-label="ネットへの保存" hidden>
+        <p id="cloud-state" role="status"></p>
+        <p id="cloud-error" hidden></p>
+        <button id="cloud-main" class="main" type="button"></button>
+        <p id="cloud-note" class="note">ログインすると、別のスマホやパソコンでも続きから遊べます。名前とメールアドレスがゲームの作者の管理画面に登録されます</p>
+        <div id="cloud-more" class="row" hidden>
+          <button id="cloud-out" class="sub" type="button">ログアウト</button>
+          <button id="cloud-remove" class="sub" type="button">ネットのセーブを消す</button>
+        </div>
+      </section>
       <button id="guide-again" class="sub" type="button">遊び方をもう一度見る</button>
       <button id="erase" class="sub" type="button">セーブデータをすべて消す</button>
       <button id="settings-close" class="main" type="button">閉じる</button>
     </div>
   </div>
 
+  <div id="choose-save" role="dialog" aria-modal="true" aria-labelledby="choose-title" hidden>
+    <div>
+      <h2 id="choose-title">どちらのセーブを使う？</h2>
+      <p id="choose-text"></p>
+      <div id="choose-list"></div>
+      <p class="note">選ばなかったほうは消えます</p>
+      <button id="choose-later" class="sub" type="button">あとで決める</button>
+    </div>
+  </div>
   <div id="toast" role="status" hidden></div>
   <div id="floor-title" aria-hidden="true" hidden><small></small><b></b></div>
 
@@ -161,6 +181,8 @@
 <script src="js/meta.js"></script>
 <script src="js/run.js"></script>
 <script src="js/save.js"></script>
+<script src="js/cloud-config.js"></script>
+<script src="js/cloud.js"></script>
 <script src="js/sprites.js"></script>
 <script src="js/art.js"></script>
 <script src="js/monsters1.js"></script>

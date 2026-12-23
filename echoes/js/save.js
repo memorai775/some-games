@@ -18,24 +18,32 @@
     KEY, VERSION,
     // 欠片と冒険を1回でまとめて書く（片方だけ保存されることがない）。保存できたら true。
     write(meta, run) {
-      try { localStorage.setItem(KEY, JSON.stringify({ version: VERSION, meta, run: run ? run.s : null })); return true; } catch { return false; }
+      return EOA.save.put(EOA.save.pack(meta, run));
+    },
+    pack: (meta, run) => JSON.stringify({ version: VERSION, meta, run: run ? run.s : null }),
+    put(raw) { try { if (raw === null) localStorage.removeItem(KEY); else localStorage.setItem(KEY, raw); return true; } catch { return false; } },
+    raw() { try { return localStorage.getItem(KEY); } catch { return null; } },
+    // 文字から { meta, run, problem, newer } を作る。何も書きかえない。
+    parse(raw) {
+      const none = (problem = null) => ({ meta: EOA.meta.clean(null), run: null, problem });
+      if (!raw) return none();
+      try {
+        let data = JSON.parse(raw);
+        if (data && data.version > VERSION) return { ...none('対応していないバージョン'), newer: true };
+        while (data && data.version < VERSION && MIGRATE[data.version]) data = MIGRATE[data.version](data);
+        if (!data || data.version !== VERSION) return none('対応していないバージョン');
+        const problem = data.run === null ? null : EOA.Run.check(data.run);
+        return { meta: EOA.meta.clean(data.meta), run: data.run && !problem ? new EOA.Run(data.run) : null, problem };
+      } catch { return none('データが壊れている'); }
+    },
+    // まだ何もしていないセーブか（設定だけ変えたものも含む）
+    blank(raw) {
+      const { meta: m, run, problem } = EOA.save.parse(raw);
+      return !run && !problem && !m.shards && !m.record.runs && !m.claimed.length && !m.tally.kills && !Object.values(m.upgrades).some(Boolean);
     },
     // { meta, run, problem }。冒険だけ壊れていたら欠片と強化は守る。元データは .broken に残す。
     read() {
-      const none = (problem = null) => ({ meta: EOA.meta.clean(null), run: null, problem });
-      let raw = null;
-      try { raw = localStorage.getItem(KEY); } catch { return none(); }
-      if (!raw) return none();
-      let out;
-      try {
-        let data = JSON.parse(raw);
-        while (data && data.version < VERSION && MIGRATE[data.version]) data = MIGRATE[data.version](data);
-        if (!data || data.version !== VERSION) out = none('対応していないバージョン');
-        else {
-          const problem = data.run === null ? null : EOA.Run.check(data.run);
-          out = { meta: EOA.meta.clean(data.meta), run: data.run && !problem ? new EOA.Run(data.run) : null, problem };
-        }
-      } catch { out = none('データが壊れている'); }
+      const raw = EOA.save.raw(), out = EOA.save.parse(raw);
       if (out.problem) {
         try { localStorage.setItem(KEY + '.broken', raw); } catch { /* 残せなくても続ける */ }
         EOA.save.write(out.meta, null);
