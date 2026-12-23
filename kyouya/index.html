@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ja"><head><meta charset="utf-8">
 <title>狂夜の校舎</title>
-<meta name="claude:search" content="夜の旧校舎から逃げる見下ろし型の2Dホラー脱出ゲーム。お札を集めて玄関へ戻る。怪物に見つかると追われ、SAN値が100まで溜まると死ぬ。暗い木造校舎と懐中電灯の光、赤い差し色の画面。キーボードとスマホのタッチ操作に対応。A top-down horror escape, stealth and chase game with a sanity meter.">
+<meta name="claude:search" content="夜の旧校舎から逃げる見下ろし型の2Dホラー脱出ゲーム。お札を集めて玄関へ戻る。怪物に見つかると追われ、SAN値が100まで溜まると死ぬ。暗い木造校舎と懐中電灯の光、赤い差し色の画面。捕まると怖い顔が飛び出すジャンプスケアつき。キーボードとスマホのタッチ操作に対応。A top-down horror escape, stealth and chase game with a sanity meter.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Shippori+Mincho+B1:wght@500;800&display=swap">
 <style>
@@ -59,6 +59,7 @@ ul{list-style:none;padding:0;margin:0 0 20px;font-size:15px;color:var(--dim);tex
     <li><b>走る</b>　速いが、足音を聞かれる</li>
   </ul>
   <div class="row" id="nights"></div>
+  <div class="row" style="margin-top:10px"><button id="sc" aria-pressed="true"></button></div>
   <p id="how" style="margin:16px 0 0;font-size:14px;color:var(--dim)"></p>
 </div></div>
 <div class="scr" id="pause" hidden><div><h2>ひと休み</h2><p>「あれ」も止まっている。</p><div class="row"><button class="main" id="resume">続ける</button><button id="quit">タイトルへ</button></div></div></div>
@@ -78,6 +79,7 @@ const calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const R=Math.random,rnd=n=>Math.floor(R()*n),clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
 const pick=a=>a[rnd(a.length)];
 const angd=(a,b)=>Math.atan2(Math.sin(a-b),Math.cos(a-b));
+let scares=true;try{scares=localStorage.getItem('kyouya-scare')!=='0'}catch{}
 let W=0,H=0,D=1,Z=1,G=null,mode='title',now=0,open=1;
 try{open=clamp(+localStorage.getItem('kyouya-open')||1,1,3)}catch{}
 
@@ -89,7 +91,7 @@ let ac,master,noise,drone,muted=false;
 function audio(){
   if(ac){ac.resume().catch(()=>{});return}
   try{
-    ac=new (window.AudioContext||webkitAudioContext)();master=ac.createGain();master.gain.value=muted?0:.55;master.connect(ac.destination);
+    ac=new (window.AudioContext||webkitAudioContext)();master=ac.createGain();master.gain.value=muted?0:.55;{const c=ac.createDynamicsCompressor();c.threshold.value=-10;c.ratio.value=8;master.connect(c).connect(ac.destination)}
     noise=ac.createBuffer(1,ac.sampleRate,ac.sampleRate);const d=noise.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=R()*2-1;
     drone=ac.createGain();drone.gain.value=0;drone.connect(master);
     for(const f of[41,43.5,61.7]){const o=ac.createOscillator();o.type='sawtooth';o.frequency.value=f;const l=ac.createBiquadFilter();l.type='lowpass';l.frequency.value=170;o.connect(l).connect(drone);o.start()}
@@ -108,6 +110,11 @@ const snd={
   die:()=>{tone(900,1.8,.25,'sawtooth',50);tone(953,1.8,.25,'sawtooth',44);hiss(700,1.8,.6)},
   beat:v=>{tone(62,.16,v,'sine',38);tone(56,.16,v*.7,'sine',34,.18)},
   whisper:()=>hiss(1500+R()*1800,.5+R()*.5,.07,4),
+  scream:(v,t)=>{ // 悲鳴：ずれた音を重ねて、ひずませる
+    if(!ac)return;const s=ac.currentTime,w=ac.createWaveShaper(),g=ac.createGain(),k=new Float32Array(257);for(let i=0;i<257;i++)k[i]=Math.tanh((i/128-1)*5);w.curve=k;
+    g.gain.setValueAtTime(0,s);g.gain.linearRampToValueAtTime(v,s+.015);g.gain.setValueAtTime(v,s+t*.45);g.gain.exponentialRampToValueAtTime(.0005,s+t);w.connect(g).connect(master);
+    for(const f of[590,631,902,1190,1263]){const o=ac.createOscillator(),q=ac.createGain(),l=ac.createOscillator(),m=ac.createGain();o.type='sawtooth';o.frequency.setValueAtTime(f*.7,s);o.frequency.exponentialRampToValueAtTime(f*1.25,s+.12);o.frequency.exponentialRampToValueAtTime(f*.5,s+t);l.frequency.value=26+R()*9;m.gain.value=f*.07;l.connect(m).connect(o.frequency);q.gain.value=.16;o.connect(q).connect(w);o.start(s);l.start(s);o.stop(s+t);l.stop(s+t)}
+    hiss(1700,t*.7,v);tone(75,.5,v,'sine',36)},
   bell:()=>[196,293,415].forEach(f=>tone(f,2.6,.12))};
 
 /* ===== 校舎を作る ===== */
@@ -137,7 +144,7 @@ function ray(ox,oy,a,max){ // 壁までの距離。壁の表面が少し見え�
   while(t<max){if(u<v){t=u;u+=tx;i+=si}else{t=v;v+=ty;j+=sj}if(wallAt(i,j))return Math.min(max,t+30)}return max}
 
 function start(n){
-  const c=NIGHTS[n];G={n,c,m:build(c),t:0,san:0,got:0,parts:[],ghosts:[],shake:0,flash:0,beat:0,wh:3,lastSee:9,tipped:{},over:0};
+  const c=NIGHTS[n];G={n,c,m:build(c),t:0,san:0,got:0,parts:[],ghosts:[],shake:0,flash:0,beat:0,wh:3,lastSee:9,tipped:{},over:0,sc:null,next:14+R()*20};
   const w=c.w,h=c.h,free=[];for(let b=1;b<h-1;b++)for(let a=1;a<w-1;a++)if(!G.m[b][a])free.push([a,b]);
   // 玄関は下の壁
   const s=pick(free.filter(t=>t[1]===h-2&&t[0]%2));G.exit={...cx(s),t:s};
@@ -207,8 +214,10 @@ $('mute').onclick=e=>{mute();e.target.blur()};$('pz').onclick=e=>{e.target.blur(
 
 function home(){mode='title';G=null;ac?.resume();if(drone)drone.gain.value=0;for(const i of['hud','end','pause'])$(i).hidden=true;$('title').hidden=false;
   $('nights').innerHTML=NIGHTS.map((n,i)=>`<button data-n="${i}" ${i<open?'':'disabled'} class="${i===open-1?'main':''}">${n.name}${i<open?'':'（未開放）'}</button>`).join('');
-  $('how').textContent=document.body.classList.contains('touch')?'左側をなぞって移動、右のボタンで「走る」「調べる」。音ありがおすすめ。':'移動は矢印キーか W A S D。走るは Shift、隠れるは E。音ありがおすすめ。'}
+  $('how').textContent=document.body.classList.contains('touch')?'左側をなぞって移動、右のボタンで「走る」「調べる」。急に大きな音と怖い顔が出ます。':'移動は矢印キーか W A S D。走るは Shift、隠れるは E。急に大きな音と怖い顔が出ます。'}
 $('nights').onclick=e=>{const n=e.target.dataset.n;if(n!=null)start(+n)};
+const scLabel=()=>{$('sc').textContent=`驚かせる演出：${scares?'あり':'なし'}`;$('sc').setAttribute('aria-pressed',scares)};scLabel();
+$('sc').onclick=()=>{scares=!scares;scLabel();try{localStorage.setItem('kyouya-scare',scares?1:0)}catch{}};
 let next=0;$('again').onclick=()=>start(next);
 let msgT=0;function say(s,t=2.5){$('msg').textContent=s;$('msg').style.opacity=1;msgT=t}
 const tip=(k,s)=>{if(!G.tipped[k]){G.tipped[k]=1;say(s,3)}};
@@ -218,7 +227,32 @@ function act(){const p=G.p;if(G.over)return;
   if(p.hide){p.hide=null;snd.door();return}
   const l=nearLock();if(!l)return;
   p.caught=G.foes.some(f=>f.st==='chase'&&dist(f,p)<300&&los(f,p));
-  p.hide=l;p.x=l.x;p.y=l.y;snd.door();say(p.caught?'見られている……！':'息をひそめる……',2)}
+  p.hide=l;p.x=l.x;p.y=l.y;snd.door();say(p.caught?'見られている……！':'息をひそめる……',2);
+  if(!p.caught&&G.san>35&&R()<.18&&scare(.8,.65)){G.san=Math.min(99,G.san+6);say('ロッカーの中に、先客がいた……',2.5)}}
+
+/* ===== 驚かせる演出 ===== */
+const FACE=(()=>{const c=document.createElement('canvas');c.width=600;c.height=800;const g=c.getContext('2d');let z=77;const q=()=>{z=(z*16807)%2147483647;return z/2147483647};
+  const blob=(X,Y,a,b,col,mid=.6)=>{g.save();g.translate(X,Y);g.scale(a,b);const h=g.createRadialGradient(0,0,0,0,0,1);h.addColorStop(0,`rgba(${col},1)`);h.addColorStop(mid,`rgba(${col},.93)`);h.addColorStop(1,`rgba(${col},0)`);g.fillStyle=h;g.beginPath();g.arc(0,0,1,0,7);g.fill();g.restore()};
+  g.fillStyle='#070304';g.fillRect(0,0,600,800);
+  const f=g.createRadialGradient(290,330,40,300,400,390);f.addColorStop(0,'#ded5c6');f.addColorStop(.55,'#a99c8e');f.addColorStop(1,'#33251f');g.fillStyle=f;g.beginPath();g.moveTo(300,60);g.bezierCurveTo(500,60,520,300,480,480);g.bezierCurveTo(455,660,380,775,300,778);g.bezierCurveTo(220,775,145,660,120,480);g.bezierCurveTo(80,300,100,60,300,60);g.fill();
+  g.save();g.clip();
+  for(const d of[-1,1]){blob(300+d*165,480,75,170,'48,32,28',.2);blob(300+d*100,205,85,26,'92,74,66',.1)}
+  for(let i=0;i<700;i++){g.fillStyle=q()<.6?`rgba(60,34,30,${q()*.16})`:`rgba(255,246,228,${q()*.12})`;g.beginPath();g.arc(q()*600,q()*800,1+q()*4,0,7);g.fill()}
+  g.lineCap='round';for(let i=0;i<46;i++){let X=130+q()*340,Y=90+q()*640,a=q()*7;g.strokeStyle=`rgba(74,20,28,${.2+q()*.35})`;g.lineWidth=.8+q()*1.6;g.beginPath();g.moveTo(X,Y);for(let j=0;j<9;j++){a+=(q()-.5)*1.1;X+=Math.cos(a)*11;Y+=Math.sin(a)*11;g.lineTo(X,Y)}g.stroke()}
+  g.restore();
+  blob(262,392,20,58,'70,50,44',.1);for(const d of[-1,1])blob(300+d*20,424,13,17,'8,2,3');
+  for(const d of[-1,1]){const X=300+d*96;blob(X,290,88,92,'36,10,14',.5);blob(X,290,64,72,'0,0,0',.82);blob(X+d*-4,294,26,26,'150,4,24',.15);blob(X+d*-4,294,9,9,'255,70,84',.6);
+    for(let i=0;i<8;i++){const u=X-38+q()*76,l=80+q()*330,h=g.createLinearGradient(0,340,0,340+l);h.addColorStop(0,'rgba(74,2,12,.95)');h.addColorStop(1,'rgba(74,2,12,0)');g.fillStyle=h;g.fillRect(u,330,2+q()*7,l)}}
+  blob(300,600,150,172,'52,8,14',.5);blob(300,602,116,146,'3,0,1',.86);
+  for(const[Y,d,w]of[[496,1,1],[716,-1,.8]])for(let i=-5;i<=5;i++){const X=300+i*17*w,h=(24+q()*26)*(1-Math.abs(i)*.07),y=Y+d*Math.abs(i)**1.8*2.2;g.fillStyle=['#b9aa84','#a08f69','#c8bb98'][Math.floor(q()*3)];g.beginPath();g.moveTo(X-8*w,y);g.lineTo(X+8*w,y);g.lineTo(X+(q()-.5)*7,y+d*h);g.fill()}
+  for(let i=0;i<230;i++){const d=q()<.5?-1:1,a=300+d*q()*130,e=300+d*(165+q()*150);g.strokeStyle=q()<.85?'#080405':'#241517';g.lineWidth=1+q()*5;g.beginPath();g.moveTo(a,-10);g.bezierCurveTo(e,90,e+d*25,420,e-d*q()*70,820);g.stroke()}
+  for(let i=0;i<9;i++){const a=230+q()*140;g.strokeStyle='#080405';g.lineWidth=1+q()*2;g.beginPath();g.moveTo(a,0);g.bezierCurveTo(a+q()*60-30,250,a+q()*90-45,500,a+q()*120-60,810);g.stroke()}
+  return c})();
+// 顔が飛び出している間はゲームが止まるので、その間に捕まることはない
+function scare(d=.95,v=.75){if(!scares||G.sc||G.over)return false;G.sc={t:0,d};G.next=28+R()*30;snd.scream(v,d+.35);try{navigator.vibrate?.(250)}catch{}return true}
+function drawFace(t,d){x.setTransform(D,0,0,D,0,0);x.fillStyle='#050203';x.fillRect(0,0,W,H);const e=1-(1-Math.min(1,t/.2))**3,b=Math.max(W/600,H/800)*(calm?.8:.42+.5*e+t*.22),j=calm?0:10*Math.max(0,1-t/d);
+  x.translate(W/2+(R()-.5)*j,H/2+(R()-.5)*j);x.rotate(calm?0:Math.sin(t*29)*.045);x.scale(b,b);x.drawImage(FACE,-300,-420);x.setTransform(D,0,0,D,0,0);
+  const o=clamp((t-d*.72)/(d*.28),0,1);if(o){x.fillStyle=`rgba(5,2,3,${o})`;x.fillRect(0,0,W,H)}}
 
 /* ===== 進行 ===== */
 function moveP(dx,dy){const p=G.p,r=12,hit=(X,Y)=>wallAt(Math.floor((X-r)/T),Math.floor((Y-r)/T))||wallAt(Math.floor((X+r)/T),Math.floor((Y-r)/T))||wallAt(Math.floor((X-r)/T),Math.floor((Y+r)/T))||wallAt(Math.floor((X+r)/T),Math.floor((Y+r)/T));
@@ -229,10 +263,11 @@ function moveP(dx,dy){const p=G.p,r=12,hit=(X,Y)=>wallAt(Math.floor((X-r)/T),Mat
 function route(f,to){const w=G.c.w,d=flood(to);let [a,b]=tile(f);const r=[];let v=d[b*w+a];
   while(v>0){for(const [p,q] of DIR)if(!wallAt(a+p,b+q)&&d[(b+q)*w+a+p]===v-1){a+=p;b+=q;r.push([a,b]);break}v--}f.path=r}
 function chaseStart(f){f.st='chase';f.look=0;f.re=0;snd.spot();say('見つかった。走れ！',1.6);G.shake=.4}
-function hurt(f){const p=G.p;if(p.inv>0)return;G.san+=HIT;p.inv=2.5;p.hide=null;p.caught=false;G.flash=1;G.shake=.7;snd.hit();
+function hurt(f){const p=G.p;if(p.inv>0)return;G.san+=HIT;p.inv=2.5;p.hide=null;p.caught=false;G.flash=1;G.shake=.7;if(!scare())snd.hit();
   const d=flood(tile(p)),w=G.c.w,far=G.free.filter(t=>d[t[1]*w+t[0]]>13);Object.assign(f,cx(pick(far.length?far:G.free)),{st:'patrol',path:[],wait:2});
   say('冷たい手が、頭の中をかき回した',2.5)}
 function update(dt){
+  if(G.sc){G.sc.t+=dt;if(G.sc.t>=G.sc.d){G.sc=null;G.flash=.6}return}
   const p=G.p,c=G.c;G.t+=dt;
   if(G.over){G.over-=dt;if(G.over<=0)finish();return}
   let ix=(keys.has('r')?1:0)-(keys.has('l')?1:0),iy=(keys.has('d')?1:0)-(keys.has('u')?1:0);
@@ -275,7 +310,8 @@ function update(dt){
   G.meds=G.meds.filter(o=>{if(p.hide||dist(o,p)>28||G.san<4)return true;G.san=Math.max(0,G.san-MED);snd.med();burst(o,'#d9efe6');say('薬を飲んだ。SAN値が下がった',1.8);return false});
   if(!p.hide&&nearLock())tip('lock',document.body.classList.contains('touch')?'「調べる」でロッカーに隠れる':'E キーでロッカーに隠れる');
   if(dist(p,G.exit)<30&&!p.hide){if(G.got===c.need){win();return}else if(G.t>12&&msgT<=0)say('お札が足りない。扉が開かない',1.5)}
-  // 幻覚
+  // 幻覚。SAN値が60をこえると、忘れたころに顔が飛び出す（SAN値は溜まらない）
+  if(G.san>60&&!G.foes.some(f=>f.st==='chase')&&(G.next-=dt)<=0)scare(.7,.6);
   if(G.san>45&&R()<dt*(G.san-35)/140&&G.ghosts.length<3){const a=p.f+(R()-.5)*1.4,r=130+R()*110,q={x:p.x+Math.cos(a)*r,y:p.y+Math.sin(a)*r};if(!wallAt(...tile(q))&&los(p,q))G.ghosts.push({...q,f:a+Math.PI,t:1.1,ph:R()*9})}
   G.ghosts=G.ghosts.filter(g=>(g.t-=dt)>0&&dist(g,p)>45);
   G.wh-=dt*(.4+G.san/40);if(G.wh<0){G.wh=3+R()*3;if(G.san>30)snd.whisper()}
@@ -284,7 +320,7 @@ function update(dt){
   G.shake=Math.max(0,G.shake-dt);G.flash=Math.max(0,G.flash-dt*1.6);
   for(const q of G.parts){q.x+=q.vx*dt;q.y+=q.vy*dt;q.t-=dt}G.parts=G.parts.filter(q=>q.t>0);
   if(msgT>0&&(msgT-=dt)<=0)$('msg').style.opacity=0;
-  if(G.san>=100){G.san=100;G.over=1.9;G.dead=true;snd.die();if(drone)drone.gain.value=0;$('msg').style.opacity=0}}
+  if(G.san>=100){G.san=100;G.sc=null;G.over=1.9;G.dead=true;if(scares)snd.scream(.85,1.8);else snd.hit();if(drone)drone.gain.value=0;$('msg').style.opacity=0}}
 function burst(o,c){for(let i=0;i<14;i++){const a=R()*7,s=20+R()*70;G.parts.push({x:o.x,y:o.y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,t:.4+R()*.5,c})}}
 const clock=()=>{const s=Math.floor(G.t);return s<60?`${s}秒`:`${Math.floor(s/60)}分${s%60}秒`};
 function win(){mode='end';if(drone)drone.gain.value=0;snd.bell();const n=G.n;if(n<2&&open<n+2){open=n+2;try{localStorage.setItem('kyouya-open',open)}catch{}}
@@ -337,7 +373,9 @@ function render(){
   if(G.san>70){for(let i=0;i<7;i++){const k=Math.sin(G.t*.7+i*2.1),o=clamp(k*1.6,0,1)*(G.san-70)/30;if(o<=0)continue;const a=i*.9+.4,ex=W/2+Math.cos(a)*W*.44,ey=H/2+Math.sin(a)*H*.42;x.globalAlpha=o*.85;el(x,ex,ey,17,8*Math.min(1,o+.3),'#e9dccb');el(x,ex,ey,5.5,6.5,'#8f0f22');el(x,ex,ey,2,4.5,'#000')}x.globalAlpha=1}
   if(p.hide){x.fillStyle='#0b1211';for(let i=0;i<6;i++)x.fillRect(0,H*(.04+i*.18),W,H*.075)}
   if(G.flash>0){x.fillStyle=`rgba(150,10,30,${G.flash*.5})`;x.fillRect(0,0,W,H)}
-  if(G.dead){const k=clamp((1.9-G.over)/1.3,0,1);x.fillStyle=`rgba(8,2,4,${.75+.25*k})`;x.fillRect(0,0,W,H);const z=Math.min(W,H)/70*(.7+k*k*1.6);drawFoe(x,W/2,H/2+31*z,calm?0:G.t*2,z,true)}
+  if(G.dead){const t=1.9-G.over;if(scares)drawFace(t,1.9);else{x.fillStyle=`rgba(8,2,4,${clamp(t/1.2,0,1)})`;x.fillRect(0,0,W,H)}}
+  else if(G.sc)drawFace(G.sc.t,G.sc.d);
+  $('hud').style.opacity=G.sc||G.dead?0:1;
   if(joy){x.strokeStyle='#ece2d255';x.lineWidth=2;x.beginPath();x.arc(joy.x,joy.y,50,0,7);x.stroke();el(x,joy.x+joy.dx*50,joy.y+joy.dy*50,22,22,'#ece2d266')}
   hud()}
 function see(X,Y){const a=Math.floor(X/T),b=Math.floor(Y/T);if(G.m[b]?.[a]===0)G.seen[b*G.c.w+a]=1}
